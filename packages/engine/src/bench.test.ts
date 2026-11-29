@@ -71,5 +71,8 @@ describe("trd 21 performance budgets", () => {
     const median = timeMedian(flatScene(), 10);
     console.log(`exportToHtml flat-500 median ${median.toFixed(1)} ms`);
     expect(median).toBeLessThan(250);
-  });
+    // Scene construction and repeated timed exports can exceed Vitest's 5s
+    // default on a loaded macOS CI runner. This extends test execution only;
+    // the 250 ms export budget above is unchanged.
+  }, 30_000);
 });
