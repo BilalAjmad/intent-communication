@@ -1,7 +1,7 @@
 import { promises as fs } from "node:fs";
 import { resolve } from "node:path";
 import { writeAtomic } from "@intent/core";
-import type { MCPContext } from "./index.js";
+import type { MCPContext } from "./types.js";
 
 /**
  * trd 17.2 baseline marker: the scene at the first successful apply_patch to

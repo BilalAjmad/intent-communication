@@ -9,7 +9,7 @@ import {
 } from "@intent/schema";
 import { lintScene } from "@intent/linter";
 import { IntentError, ErrorCodes } from "@intent/core";
-import type { MCPTool, MCPContext } from "./index.js";
+import type { MCPTool, MCPContext } from "./types.js";
 
 /**
  * MCP `validate` tool (trd 10.2): checks data against the schema with no writes.
