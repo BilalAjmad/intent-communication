@@ -54,7 +54,7 @@ the linter where possible; they reduce generic output but cannot guarantee taste
 
 ## Verification
 
-A fresh `pnpm verify` passed **13/13 steps** on this machine (Windows 11, Node v22.23.4, pnpm 9.7.1) on 2026-11-29: unit+integration **746/746**, prototype E2E (MCP stdio) **14/14**, `context:check` green. Evidence: `VERIFY-REPORT.md` and `tests/smoke/2026-11-25/verify-rc4-green-2.log`. CI (Ubuntu/macOS/Windows) was observed green at **v0.9.0-rc.3** (runs `45135941745` and `45234003479`); rc.4 CI has not been observed yet. Earlier snapshots claiming a green rc.4 CI run are outdated.
+A fresh `pnpm verify` passed **13/13 steps** on this machine (Windows 11, Node v22.23.4, pnpm 9.7.1) on 2026-11-29: unit+integration **746/746**, prototype E2E (MCP stdio) **14/14**, `context:check` green. Evidence: `VERIFY-REPORT.md` and `tests/smoke/2026-11-25/verify-rc4-green-2.log`. CI (Ubuntu/macOS/Windows) was observed green at **v0.9.0-rc.4** on 2026-11-29 (run `46295442549`, head `6d016d7`): windows-latest, ubuntu-latest, macos-latest and the Playwright e2e job all `success`. Earlier snapshots claiming rc.4 CI was unobserved are outdated.
 
 | Step | Status | Evidence |
 |------|--------|----------|
@@ -152,8 +152,9 @@ See `docs/USAGE.md` for the first-session script and the manual trigger line.
   remainder and M3 are not done. See `RC.md` → "Known limits" for the dated,
   evidence-backed list. Release is owner-gated and npm publish is blocked
   (`npm whoami` → `ENEEDAUTH`).
-- CI (Ubuntu/macOS/Windows) was green at v0.9.0-rc.3 (runs `45135941745` and
-  `45234003479`); rc.4 has not been observed in CI yet.
+- CI (Ubuntu/macOS/Windows) was green at v0.9.0-rc.4 on 2026-11-29 (run
+  `46295442549`, head `6d016d7`, 4/4 jobs success); macOS/Linux pixel fidelity
+  is still unmeasured.
 
 ## Uninstall
 
