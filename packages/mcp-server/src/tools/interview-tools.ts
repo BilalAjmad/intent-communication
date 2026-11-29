@@ -286,12 +286,24 @@ export const openStudioTool: MCPTool = {
       for (const c of spaCandidates) {
         try { if (existsSync(resolve(c, "index.html"))) { spaDir = c; break; } } catch { /* ignore */ }
       }
+      let childDiagnostic = "";
+      const redact = (text: string): string =>
+        text.replace(/http:\/\/127\.0\.0\.1:\d+\/#t=\S+/g, "http://127.0.0.1:<port>/#t=<redacted>");
+      const appendDiagnostic = (text: string): void => {
+        childDiagnostic = redact((childDiagnostic + text).slice(-2000));
+      };
       const child = spawn(process.execPath, [entry, "studio", "--no-open"], {
         cwd: projectRoot,
         env: { ...process.env, INTENT_PROJECT_ROOT: projectRoot, ...(spaDir ? { INTENT_SPA_DIR: spaDir } : {}) },
         detached: true,
-        stdio: "ignore",
+        stdio: ["ignore", "pipe", "pipe"],
       });
+      // Stdout carries the session URL; drain it without storing it. Stderr is
+      // bounded and token-redacted so a failed CI start is diagnosable.
+      child.stdout?.on("data", () => {});
+      child.stderr?.on("data", (chunk: Buffer) => appendDiagnostic(chunk.toString()));
+      child.once("error", (err) => appendDiagnostic(` spawn error: ${err.message}`));
+      child.once("exit", (code, signal) => appendDiagnostic(` exit code=${code ?? "unknown"} signal=${signal ?? "none"}`));
       child.unref();
 
       const deadline = Date.now() + 15000;
@@ -305,7 +317,12 @@ export const openStudioTool: MCPTool = {
         await new Promise((res) => setTimeout(res, 300));
       }
       if (!runtime?.port || !(await probe(runtime.port))) {
-        throw new IntentError(ErrorCodes.E_INTERNAL, "Studio server did not start (no runtime.json)");
+        const detail = [
+          `runtimeFile=${existsSync(runtimePath) ? "present" : "absent"}`,
+          `port=${runtime?.port ?? "none"}`,
+          `child=${childDiagnostic.trim() || "no-output"}`,
+        ].join("; ");
+        throw new IntentError(ErrorCodes.E_INTERNAL, "Studio server did not start (no runtime.json)", { detail });
       }
     }
 
