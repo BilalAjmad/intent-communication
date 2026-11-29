@@ -27,6 +27,10 @@ const steps = [
   { name: 'mutation proof', cmd: 'node scripts/mutation-check.mjs', cwd: ROOT },
   { name: 'visual diff (Playwright)', cmd: 'npx playwright test tests/visual-diff.spec.ts --reporter=json', cwd: ROOT },
   { name: 'smoke test (Playwright)', cmd: 'npx playwright test tests/tier1-smoke.spec.ts --reporter=json', cwd: ROOT },
+  // Real agent-facing flow over MCP stdio: init -> interview -> approved brief ->
+  // create_object -> apply_patch -> validate -> export. Proves the shipped path,
+  // not an in-process shortcut.
+  { name: 'prototype E2E (MCP stdio)', cmd: 'node tests/e2e/prototype-flow.mjs', cwd: ROOT },
   { name: 'docs:index', cmd: 'pnpm docs:index', cwd: ROOT },
   { name: 'context:check', cmd: 'pnpm context:check', cwd: ROOT },
 ];
@@ -89,6 +93,14 @@ function extractTestCount(output) {
     const passed = passedMatches.reduce((s, m) => s + parseInt(m[1], 10), 0);
     const failed = failedMatches.reduce((s, m) => s + parseInt(m[1], 10), 0);
     return { passed, failed, total: passed + failed };
+  }
+
+  // Scripted suites (tests/e2e/*.mjs) print "<passed>/<total> PASS".
+  const ratio = [...output.matchAll(/^(\d+)\/(\d+) PASS$/gm)].pop();
+  if (ratio) {
+    const passed = parseInt(ratio[1], 10);
+    const total = parseInt(ratio[2], 10);
+    return { passed, failed: total - passed, total };
   }
   return { passed: 0, failed: 0, total: 0 };
 }
