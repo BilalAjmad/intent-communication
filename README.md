@@ -54,7 +54,7 @@ the linter where possible; they reduce generic output but cannot guarantee taste
 
 ## Verification
 
-A fresh `pnpm verify` passed **13/13 steps** on this machine (Windows 11, Node v22.23.4, pnpm 9.7.1) on 2026-11-29: unit+integration **746/746**, prototype E2E (MCP stdio) **14/14**, `context:check` green. Evidence: `VERIFY-REPORT.md` and `tests/smoke/2026-11-25/verify-rc4-green-2.log`. CI (Ubuntu/macOS/Windows) was observed green at **v0.9.0-rc.4** on 2026-11-29 (run `46295442549`, head `6d016d7`): windows-latest, ubuntu-latest, macos-latest and the Playwright e2e job all `success`. Earlier snapshots claiming rc.4 CI was unobserved are outdated.
+A fresh `pnpm verify` passed **13/13 steps** on this machine (Windows 11, Node v22.23.4, pnpm 9.7.1) on 2026-11-29: unit+integration **746/746**, prototype E2E (MCP stdio) **14/14**, `context:check` green. Evidence: `VERIFY-REPORT.md`, `tests/smoke/2026-11-25/verify-rc4-green-2.log`, and the post-merge rerun `tests/smoke/2026-11-25/aegis-main-final-verify.log`. CI (Ubuntu/macOS/Windows) was observed green at **v0.9.0-rc.4** on 2026-11-29 (run `46295442549`, head `6d016d7`): windows-latest, ubuntu-latest, macos-latest and the Playwright e2e job all `success`. Earlier snapshots claiming rc.4 CI was unobserved are outdated.
 
 | Step | Status | Evidence |
 |------|--------|----------|
@@ -77,6 +77,8 @@ Interview-tab evidence (2026-11-15): TC-INT-17 (Studio answer wins, returned onc
 Stdio MCP evidence (2026-11-25): `intent mcp` (trd 14.3) starts the MCP server on stdio; a real `@modelcontextprotocol/sdk` client lists **exactly the eight tools** over stdio (`ask_user`, `get_scene`, `get_feedback`, `apply_patch`, `create_object`, `delete_object`, `validate`, `open_studio`), and stdout carries only MCP JSON-RPC (stderr empty). Schema/output-shape evidence is from the 2026-11-15 TC-MCP-15 baseline; rc.4 added `create_object`/`delete_object` and deterministic MCP-stdio E2E coverage.
 
 Run `pnpm verify` to regenerate `VERIFY-REPORT.md` (gitignored).
+
+AEGIS agent-driven GUI evidence (2026-11-29): `tests/smoke/2026-11-25/aegis/` contains 16 Studio-only screenshots, an 11.2 s compiled screenshot sequence, and `aegis-gui-agent-driven.md`. It verifies frame switching, layer selection, annotation drag, feedback queue, Send, tabs, and OS-level mouse input in the real Studio. This is **agent-driven, not human**; Human Gate 1 remains open in `tests/smoke/CHECKLIST.md`.
 
 ### What we claim
 

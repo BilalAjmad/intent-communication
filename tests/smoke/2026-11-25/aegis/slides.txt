@@ -1,0 +1,33 @@
+file 'H:/intent communication/tests/smoke/2026-11-25/aegis/01-baseline-desktop.png'
+duration 0.7
+file 'H:/intent communication/tests/smoke/2026-11-25/aegis/02-phone.png'
+duration 0.7
+file 'H:/intent communication/tests/smoke/2026-11-25/aegis/03-tablet.png'
+duration 0.7
+file 'H:/intent communication/tests/smoke/2026-11-25/aegis/04-desktop-back.png'
+duration 0.7
+file 'H:/intent communication/tests/smoke/2026-11-25/aegis/05-text-selected.png'
+duration 0.7
+file 'H:/intent communication/tests/smoke/2026-11-25/aegis/06-button-selected.png'
+duration 0.7
+file 'H:/intent communication/tests/smoke/2026-11-25/aegis/07-annotate-on.png'
+duration 0.7
+file 'H:/intent communication/tests/smoke/2026-11-25/aegis/08-pin-on.png'
+duration 0.7
+file 'H:/intent communication/tests/smoke/2026-11-25/aegis/09-annotation-drag.png'
+duration 0.7
+file 'H:/intent communication/tests/smoke/2026-11-25/aegis/10-feedback-queued.png'
+duration 0.7
+file 'H:/intent communication/tests/smoke/2026-11-25/aegis/11-send-changes.png'
+duration 0.7
+file 'H:/intent communication/tests/smoke/2026-11-25/aegis/12-interview-tab.png'
+duration 0.7
+file 'H:/intent communication/tests/smoke/2026-11-25/aegis/13-profile-tab.png'
+duration 0.7
+file 'H:/intent communication/tests/smoke/2026-11-25/aegis/14-inspector-tab.png'
+duration 0.7
+file 'H:/intent communication/tests/smoke/2026-11-25/aegis/15-tray-open.png'
+duration 0.7
+file 'H:/intent communication/tests/smoke/2026-11-25/aegis/16-os-level-phone-click.png'
+duration 0.7
+file 'H:/intent communication/tests/smoke/2026-11-25/aegis/16-os-level-phone-click.png'

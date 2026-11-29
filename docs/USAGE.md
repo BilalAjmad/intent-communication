@@ -63,8 +63,7 @@ The single-file bundle works from any folder: on 2026-11-29 the rebuilt rc.4 tar
 (shasum `239a9f504b1d6b9b98094bd060d0e38548d1a01b`) was installed into a clean temp
 prefix and passed `init`, `doctor`, `export`, and a 15/15 MCP-stdio E2E including a
 working `open_studio` URL. Evidence: `tests/smoke/2026-11-25/installed-rc4-smoke.log`.
-To make it installable from GitHub, upload the tarball to a GitHub release (needs owner
-go-ahead; **not uploaded yet**), e.g.:
+The tarball is attached to the v0.9.0-rc.4 GitHub pre-release, so the direct install below works without a local file:
 
 ```powershell
 npm install -g https://github.com/BilalAjmad/intent-communication/releases/download/v0.9.0-rc.4/intent-studio-0.9.0-rc.4.tgz
@@ -204,6 +203,8 @@ The Studio is a local web app served by `packages/server` at `http://127.0.0.1:<
 3. The shell has three right-panel tabs: **Inspector** (read-only object summary), **Feedback** (text + chips -> draft queue -> Send), and **Interview**.
 4. The Interview tab renders whatever question the agent last asked via `ask_user` (`.intent/interview/state.json`). It shows the same content as the plain-text card: question text, numbered options, "0) Don't know, you choose", "s) Skip", an optional "Why am I being asked this?" line, the **Estimated understanding** meter, and topic chips (icon + text: covered / partly / not covered). If a summary is pending, it renders the "Here is what I understood" screen with [you said] / [chosen by me] tags and the three buttons (**Exactly right** / **Change something** / **Ask more questions**).
 5. Your answer is saved with `POST /api/interview/answer` and returned to the agent exactly once by `get_feedback` (`interviewAnswers`). A chat answer for the same question that arrives after a Studio answer is ignored.
+
+AEGIS agent-driven GUI evidence (2026-11-29): `tests/smoke/2026-11-25/aegis/` holds 16 Studio-only screenshots, a compiled 11.2 s screenshot sequence, and `aegis-gui-agent-driven.md`. It verifies frame switching, layer selection and Inspector details, annotate/pin toggles, a real OS-level mouse drag on the annotation canvas, feedback queueing, Send, all right-panel tabs, and an OS-level click on a frame button. This is **agent-driven evidence, not a human test**; Human Gate 1 remains open in `tests/smoke/CHECKLIST.md`.
 
 ## Honest section
 

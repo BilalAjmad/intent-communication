@@ -6,7 +6,7 @@ operator's own stated answers), **scripted** (a real CLI/MCP/Playwright process,
 no agent), or **Not run**. No cell below comes from a human `/intent` →
 `/prototype` session.
 
-- **Dates of evidence:** 2026-11-25 (agent-driven Kilo Code 7.8.31) and 2026-11-29 (scripted rc.4 verification).
+- **Dates of evidence:** 2026-11-25 (agent-driven Kilo Code 7.8.31) and 2026-11-29 (scripted rc.4 verification plus agent-driven AEGIS GUI).
 - **Agent name and exact version:** Kilo Code 7.8.31 (agent-driven, headless); Claude Code 2.1.304 installed, no live session driven.
 - **OS:** Windows 11 (win32).
 - **intent-studio version:** 0.9.0-rc.4 (`dist-install/intent-studio-0.9.0-rc.4.tgz`, shasum `239a9f504b1d6b9b98094bd060d0e38548d1a01b`).
@@ -48,6 +48,14 @@ claim for that agent. Rows still open are listed in `RC.md` → "Known limits �
 - `tests/smoke/2026-11-25/version-red.log` and `version-green-full.log` — the version mismatch was reproduced first (red `0.1.0`) and fixed (green `0.9.0-rc.4`).
 - `tests/smoke/2026-11-25/visual-diff-after-install.log` — Playwright visual diff **6 passed**.
 - `VERIFY-REPORT.md` — generated report (gitignored), 13/13.
+- `tests/smoke/2026-11-25/aegis-main-final-verify.log` — post-merge `pnpm verify` rerun, **13/13 PASS**, 746/746 unit+integration, prototype E2E 14/14.
+
+## AEGIS agent-driven GUI evidence (2026-11-29, NOT human)
+
+- Location: `tests/smoke/2026-11-25/aegis/` — `aegis-gui-agent-driven.md`, 16 Studio-only numbered screenshots, `slides.txt`, and `aegis-gui-agent-driven.mp4` (compiled screenshot sequence, 11.209 s, 269 frames, 1280x720; not a live screen recording).
+- Dedicated Chrome CDP endpoint port 9444, window hwnd 6883476; UIA tree was captured live. Full-screen/overlay captures were kept outside the repo because they can include unrelated desktop windows; they are not part of the published evidence bundle.
+- Verified: frame switch Phone/Tablet/Desktop (preview widths 375/816/850), layer selection with Inspector text/button details, annotate on/off and pin mutual exclusion, real OS-level drag on the annotation canvas (non-transparent pixels 0 → 987), feedback text + chip → 1 draft, Send → 1 sent with toast, Interview/Profile/Inspector tabs, tray open, and an OS-level input click on the Phone button (aria-pressed=true).
+- **Every action was agent-driven through AEGIS. No human clicked or judged.** Human Gate 1 rows below remain "Not run"; no 97% intent-match claim is made. The UI's 100.0% is local baseline-object preservation, not intent fidelity.
 
 ## Agent-driven evidence (2026-11-25, Kilo Code 7.8.31, headless)
 
