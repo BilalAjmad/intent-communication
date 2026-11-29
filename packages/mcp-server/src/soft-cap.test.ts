@@ -42,5 +42,9 @@ describe("soft cap is a hint, not a hard stop (trd 10.2 rule 4 / SC-2)", () => {
     expect(last.budget.asked).toBe(22);
     // Meter is honest — no fabricated 100%.
     expect(last.meterApplied.percent).toBeLessThanOrEqual(100);
-  });
+    // 22 real MCP calls each take a project lock and several filesystem
+    // writes; under parallel CI load that can exceed Vitest's 5s default.
+    // This extends test execution only — every behavioural assertion above
+    // remains unchanged.
+  }, 30_000);
 });
