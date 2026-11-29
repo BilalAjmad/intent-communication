@@ -1,11 +1,11 @@
 /** Adapter: Kilo Code — config path UNVERIFIED today; manual snippet included. */
 import { defineAdapter } from "../factory.js";
-import { mcpJsonTarget, rulesTarget, commandTargets, manualSnippet, stdioEntry } from "../targets.js";
+import { rulesTarget, commandTargets, manualSnippet } from "../targets.js";
 
 const DOCS = "https://kilo.ai/docs/features/mcp";
 export default defineAdapter({
   id: "kilo-code", name: "Kilo Code", docsUrl: DOCS, docsVerified: false,
-  detectPaths: { home: [".kilo"], project: [".kilo"] },
+  detectPaths: { home: [".kilo"], project: [".kilo", "~/.kilo"] },
   targets(env, scope) {
     const targets = [];
     if (scope === "user") {

@@ -59,6 +59,16 @@ describe("universal setup — registry", () => {
     expect(detected.find((d) => d.agent === "cursor")?.detected).toBe(true);
     expect(detected.find((d) => d.agent === "goose")?.detected).toBe(false);
   });
+
+  // Kilo installs its CLI and MCP settings under ~/.kilo, so a project-scope
+  // setup must not report "not detected" on a machine that clearly has it.
+  it("detects Kilo Code from the home config in project scope", async () => {
+    const detected = await detectAdapters(ADAPTERS, env, "project");
+    expect(detected.find((d) => d.agent === "kilo-code")?.detected).toBe(false);
+    await fs.mkdir(resolve(home, ".kilo"), { recursive: true });
+    const again = await detectAdapters(ADAPTERS, env, "project");
+    expect(again.find((d) => d.agent === "kilo-code")?.detected).toBe(true);
+  });
 });
 
 describe("universal setup — merge, idempotence, dry-run, uninstall", () => {

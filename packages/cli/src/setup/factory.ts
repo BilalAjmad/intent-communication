@@ -24,7 +24,9 @@ export function defineAdapter(spec: AdapterSpec): AgentAdapter {
     async detect(env: SetupEnv, scope: Scope): Promise<boolean> {
       const paths = (scope === "user" ? spec.detectPaths.home : spec.detectPaths.project) ?? [];
       for (const p of paths) {
-        const abs = p.startsWith("~") ? resolve(env.home, p.slice(1)) : resolve(env.projectRoot, p);
+        const abs = p.startsWith("~")
+          ? resolve(env.home, p.replace(/^~[/\\]*/, ""))
+          : resolve(env.projectRoot, p);
         if (await exists(abs)) return true;
       }
       return false;
