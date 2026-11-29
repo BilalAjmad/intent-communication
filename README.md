@@ -150,8 +150,9 @@ See `docs/USAGE.md` for the first-session script and the manual trigger line.
   ruleset, annotations, Studio overlay, keyframes/animations, intent profile
   and interview metrics are present; the RenderModel refactor, the M2.C
   remainder and M3 are not done. See `RC.md` → "Known limits" for the dated,
-  evidence-backed list. Release is owner-gated and npm publish is blocked
-  (`npm whoami` → `ENEEDAUTH`).
+  evidence-backed list. The rc.4 GitHub pre-release is published at
+  https://github.com/BilalAjmad/intent-communication/releases/tag/v0.9.0-rc.4
+  with the rc.4 tarball; npm publish is blocked (`npm whoami` → `ENEEDAUTH`).
 - CI (Ubuntu/macOS/Windows) was green at v0.9.0-rc.4 on 2026-11-29 (run
   `46295442549`, head `6d016d7`, 4/4 jobs success); macOS/Linux pixel fidelity
   is still unmeasured.
