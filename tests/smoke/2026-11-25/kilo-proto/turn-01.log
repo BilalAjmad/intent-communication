@@ -1,0 +1,823 @@
+[0m
+> code · particle-ai/particle-1:free
+[0m
+[0m✗ [0mexecute {"code":"const scene = await tools.intent.get_scene({ sceneId: \"default\", depth: 6, maxBytes: 32000 });\nreturn scene;"} failed
+[91m[1mError: [0m{"ok":false,"error":{"code":"E_SCHEMA","message":"Invalid input at depth: Too big: expected number to be <=4","details":{"issues":[{"origin":"number","code":"too_big","maximum":4,"inclusive":true,"path":["depth"],"message":"Too big: expected number to be <=4"}]}}}
+[0m
+[0m$ [0mTest-Path -LiteralPath ".intent"; Get-ChildItem -LiteralPath ".intent" -Recurse -File | Select-Object -ExpandProperty FullName
+True
+H:\intent-live-2026-11-25\.intent\.gitignore
+H:\intent-live-2026-11-25\.intent\config.json
+H:\intent-live-2026-11-25\.intent\metrics.json
+H:\intent-live-2026-11-25\.intent\briefs\c_5P8WG4ZF3YEQ1VQV5P8WG4ZF3Y.json
+H:\intent-live-2026-11-25\.intent\interview\state.json
+H:\intent-live-2026-11-25\.intent\locks\default.locks.json
+H:\intent-live-2026-11-25\.intent\rules\design-principles.md
+H:\intent-live-2026-11-25\.intent\rules\intent-core.md
+H:\intent-live-2026-11-25\.intent\rules\studio.md
+H:\intent-live-2026-11-25\.intent\rules\tool-usage.md
+H:\intent-live-2026-11-25\.intent\scenes\default.json
+H:\intent-live-2026-11-25\.intent\versions\2026-11-29T15-24-52-836Z-r97-default-first-render.json
+[0m
+[0m→ [0mRead .intent/briefs/c_5P8WG4ZF3YEQ1VQV5P8WG4ZF3Y.json
+[0m→ [0mRead .intent/rules/tool-usage.md
+[0m→ [0mRead .intent/rules/intent-core.md
+[0m→ [0mRead .intent/rules/design-principles.md
+[0m⚙ [0mexecute execute
+[0m→ [0mRead .intent/config.json
+[0m⚙ [0mexecute execute
+[0m
+[0m$ [0m$f = ".intent\scenes\default.json"; (Get-Item $f).Length; $j = Get-Content $f -Raw | ConvertFrom-Json; $j.PSObject.Properties.Name; "---screens---"; if($j.screens){ $j.screens.PSObject.Properties.Name }; "---objects---"; if($j.objects){ ($j.objects.PSObject.Properties | Measure-Object).Count }
+40437
+version
+revision
+createdAt
+updatedAt
+screens
+objects
+components
+screenOrder
+metadata
+---screens---
+s_00000000000000000000000001
+s_00000000000000000000000002
+s_00000000000000000000000003
+---objects---
+93
+[0m
+[0m$ [0m$j = Get-Content ".intent\scenes\default.json" -Raw | ConvertFrom-Json; "revision: $($j.revision)"; "screenOrder: $($j.screenOrder -join ', ')"; "metadata:"; $j.metadata | ConvertTo-Json -Depth 4
+revision: 107
+screenOrder: s_00000000000000000000000001, s_00000000000000000000000002, s_00000000000000000000000003
+metadata:
+{
+    "name":  "Maren \u0026 Moss Â· Booking",
+    "tags":  [
+
+             ],
+    "keyframes":  {
+
+                  }
+}
+[0m
+[0m$ [0m$j = Get-Content ".intent\scenes\default.json" -Raw | ConvertFrom-Json
+foreach($sid in $j.screenOrder){
+  $s = $j.screens.$sid
+  "=== SCREEN $sid ==="
+  $s | ConvertTo-Json -Depth 3
+  ""
+}
+=== SCREEN s_00000000000000000000000001 ===
+{
+    "id":  "s_00000000000000000000000001",
+    "type":  "screen",
+    "parentId":  null,
+    "children":  [
+                     "o_00000000000000000000000001"
+                 ],
+    "props":  {
+                  "title":  "Home",
+                  "width":  1280,
+                  "height":  900
+              },
+    "style":  {
+                  "--intent-color-primary":  "#A9563F",
+                  "--intent-color-primaryHover":  "#8C452F",
+                  "--intent-color-secondary":  "#6E6157",
+                  "--intent-color-background":  "#FAF6F0",
+                  "--intent-color-surface":  "#FFFDFA",
+                  "--intent-color-text-primary":  "#2C2622",
+                  "--intent-color-text-secondary":  "#6E6157",
+                  "--intent-color-border":  "#E3D7C9",
+                  "--intent-color-focus":  "#8C452F",
+                  "--intent-color-success":  "#3F6B4F",
+                  "--intent-color-error":  "#A33024",
+                  "--intent-color-warning":  "#8A6D3B",
+                  "--intent-serif":  "Georgia, \"Iowan Old Style\", \"Times New Roman\", serif",
+                  "background":  "token.color.background",
+                  "color":  "token.color.text.primary"
+              },
+    "meta":  {
+
+             },
+    "rev":  4,
+    "states":  {
+
+               },
+    "responsive":  {
+
+                   }
+}
+
+=== SCREEN s_00000000000000000000000002 ===
+{
+    "id":  "s_00000000000000000000000002",
+    "type":  "screen",
+    "parentId":  null,
+    "children":  [
+                     "o_00000000000000000000000028"
+                 ],
+    "props":  {
+                  "title":  "Booking",
+                  "width":  1280,
+                  "height":  900
+              },
+    "style":  {
+                  "--intent-color-primary":  "#A9563F",
+                  "--intent-color-primaryHover":  "#8C452F",
+                  "--intent-color-secondary":  "#6E6157",
+                  "--intent-color-background":  "#FAF6F0",
+                  "--intent-color-surface":  "#FFFDFA",
+                  "--intent-color-text-primary":  "#2C2622",
+                  "--intent-color-text-secondary":  "#6E6157",
+                  "--intent-color-border":  "#E3D7C9",
+                  "--intent-color-focus":  "#8C452F",
+                  "--intent-color-success":  "#3F6B4F",
+                  "--intent-color-error":  "#A33024",
+                  "--intent-color-warning":  "#8A6D3B",
+                  "--intent-serif":  "Georgia, \"Iowan Old Style\", \"Times New Roman\", serif",
+                  "background":  "token.color.background",
+                  "color":  "token.color.text.primary"
+              },
+    "meta":  {
+
+             },
+    "rev":  31,
+    "states":  {
+
+               },
+    "responsive":  {
+
+                   }
+}
+
+=== SCREEN s_00000000000000000000000003 ===
+{
+    "id":  "s_00000000000000000000000003",
+    "type":  "screen",
+    "parentId":  null,
+    "children":  [
+                     "o_00000000000000000000000069"
+                 ],
+    "props":  {
+                  "title":  "Confirmed",
+                  "width":  1280,
+                  "height":  900
+              },
+    "style":  {
+                  "--intent-color-primary":  "#A9563F",
+                  "--intent-color-primaryHover":  "#8C452F",
+                  "--intent-color-secondary":  "#6E6157",
+                  "--intent-color-background":  "#FAF6F0",
+                  "--intent-color-surface":  "#FFFDFA",
+                  "--intent-color-text-primary":  "#2C2622",
+                  "--intent-color-text-secondary":  "#6E6157",
+                  "--intent-color-border":  "#E3D7C9",
+                  "--intent-color-focus":  "#8C452F",
+                  "--intent-color-success":  "#3F6B4F",
+                  "--intent-color-error":  "#A33024",
+                  "--intent-color-warning":  "#8A6D3B",
+                  "--intent-serif":  "Georgia, \"Iowan Old Style\", \"Times New Roman\", serif",
+                  "background":  "token.color.background",
+                  "color":  "token.color.text.primary"
+              },
+    "meta":  {
+
+             },
+    "rev":  72,
+    "states":  {
+
+               },
+    "responsive":  {
+
+                   }
+}
+[0m
+[0m$ [0m$j = Get-Content ".intent\scenes\default.json" -Raw | ConvertFrom-Json
+function P($id, $ind){
+  $o = $j.objects.$id
+  if(-not $o){ return }
+  $label = $o.type
+  $t = $o.props.text
+  if($t){ $label += " :: " + ($t -replace "\s+"," ") }
+  elseif($o.props.title){ $label += " :: " + $o.props.title }
+  elseif($o.props.label){ $label += " :: " + $o.props.label }
+  elseif($o.props.alt){ $label += " :: alt=" + $o.props.alt }
+  elseif($o.props.placeholder){ $label += " :: ph=" + $o.props.placeholder }
+  elseif($o.props.name){ $label += " :: " + $o.props.name }
+  ("  " * $ind) + "- [$($o.id.Substring($o.id.Length-3))] " + $label
+  foreach($c in $o.children){ P $c ($ind+1) }
+}
+foreach($sid in $j.screenOrder){
+  $s=$j.screens.$sid
+  "=== " + $s.props.title + " ($sid) states=" + ($s.states.PSObject.Properties.Name -join ',') + " ==="
+  foreach($c in $s.children){ P $c 1 }
+  ""
+}
+=== Home (s_00000000000000000000000001) states= ===
+  - [001] container
+    - [002] container
+      - [003] container
+        - [004] text
+        - [005] text
+      - [006] container
+        - [007] text
+        - [008] text
+      - [009] container
+        - [010] container
+          - [011] text
+          - [012] text
+        - [013] text
+        - [014] text
+        - [015] divider
+        - [016] container
+          - [017] button :: Change time
+          - [018] button :: Cancel
+      - [019] container
+        - [020] button :: Book a slot
+        - [021] text
+      - [022] container
+        - [023] text
+        - [024] list
+      - [025] container
+        - [026] text
+        - [027] text
+
+=== Booking (s_00000000000000000000000002) states= ===
+  - [028] container
+    - [029] container
+      - [030] container
+        - [031] text
+        - [032] text
+      - [033] container
+        - [034] text
+        - [035] text
+        - [036] text
+      - [037] container
+        - [038] text
+        - [039] text
+        - [040] container
+          - [041] radio :: Cut & finish Â· 45 min Â· Â£46
+          - [042] radio :: Gloss & tone Â· 30 min Â· Â£34
+          - [043] radio :: Colour refresh Â· 90 min Â· Â£88
+          - [044] radio :: Root touch-up Â· 60 min Â· Â£58
+      - [045] container
+        - [046] text
+        - [047] text
+        - [048] container
+          - [049] radio :: Maria Okafor Â· cuts and colour
+          - [050] radio :: Jun Park Â· gloss and colour
+          - [051] radio :: Theo Blake Â· cuts
+          - [052] radio :: Anyone free Â· first available
+      - [053] container
+        - [054] text
+        - [055] text
+        - [056] container
+          - [057] radio :: Tue 3:00 pm
+          - [058] radio :: Wed 9:15 am
+          - [059] radio :: Thu 11:00 am
+          - [060] radio :: Fri 4:30 pm
+      - [061] container
+        - [062] text
+        - [063] text
+        - [064] text
+        - [065] divider
+        - [066] button :: Confirm this booking
+        - [067] text
+      - [068] text
+
+=== Confirmed (s_00000000000000000000000003) states= ===
+  - [069] container
+    - [070] container
+      - [071] container
+        - [072] text
+        - [073] text
+      - [074] container
+        - [075] text
+        - [076] text
+        - [077] text
+      - [078] container
+        - [079] text
+        - [080] text
+        - [081] divider
+        - [082] container
+          - [083] text
+          - [084] text
+        - [085] container
+          - [086] button :: Back to home
+          - [087] button :: Add to calendar
+      - [088] container
+        - [089] text
+        - [090] text
+      - [091] container
+        - [092] text
+        - [093] text
+[0m
+[0m$ [0m$j = Get-Content ".intent\scenes\default.json" -Raw | ConvertFrom-Json
+foreach($id in @("o_00000000000000000000000004","o_00000000000000000000000005","o_00000000000000000000000007","o_00000000000000000000000011","o_00000000000000000000000013","o_00000000000000000000000014")){
+  "=== $id ==="
+  $j.objects.$id | ConvertTo-Json -Depth 5
+  ""
+}
+=== o_00000000000000000000000004 ===
+{
+    "id":  "o_00000000000000000000000004",
+    "type":  "text",
+    "parentId":  "o_00000000000000000000000003",
+    "children":  [
+
+                 ],
+    "props":  {
+                  "content":  "Maren \u0026 Moss",
+                  "fontSize":  16,
+                  "fontWeight":  "normal",
+                  "lineHeight":  1.5,
+                  "textAlign":  "left"
+              },
+    "style":  {
+                  "fontFamily":  "var(--intent-serif)",
+                  "fontSize":  20,
+                  "fontWeight":  500,
+                  "letterSpacing":  "0.01em",
+                  "color":  "token.color.text.primary"
+              },
+    "meta":  {
+
+             },
+    "rev":  7,
+    "states":  {
+
+               },
+    "responsive":  {
+
+                   }
+}
+
+=== o_00000000000000000000000005 ===
+{
+    "id":  "o_00000000000000000000000005",
+    "type":  "text",
+    "parentId":  "o_00000000000000000000000003",
+    "children":  [
+
+                 ],
+    "props":  {
+                  "content":  "Hair studio Â· Frome",
+                  "fontSize":  16,
+                  "fontWeight":  "normal",
+                  "lineHeight":  1.5,
+                  "textAlign":  "left"
+              },
+    "style":  {
+                  "fontSize":  14,
+                  "letterSpacing":  "0.02em",
+                  "color":  "token.color.text.secondary"
+              },
+    "meta":  {
+
+             },
+    "rev":  8,
+    "states":  {
+
+               },
+    "responsive":  {
+
+                   }
+}
+
+=== o_00000000000000000000000007 ===
+{
+    "id":  "o_00000000000000000000000007",
+    "type":  "text",
+    "parentId":  "o_00000000000000000000000006",
+    "children":  [
+
+                 ],
+    "props":  {
+                  "content":  "Good afternoon, Nell",
+                  "fontSize":  16,
+                  "fontWeight":  "normal",
+                  "lineHeight":  1.5,
+                  "textAlign":  "left"
+              },
+    "style":  {
+                  "fontSize":  14,
+                  "letterSpacing":  "0.08em",
+                  "textTransform":  "uppercase",
+                  "color":  "token.color.text.secondary",
+                  "lineHeight":  "1.5"
+              },
+    "meta":  {
+
+             },
+    "rev":  10,
+    "states":  {
+
+               },
+    "responsive":  {
+
+                   }
+}
+
+=== o_00000000000000000000000011 ===
+{
+    "id":  "o_00000000000000000000000011",
+    "type":  "text",
+    "parentId":  "o_00000000000000000000000010",
+    "children":  [
+
+                 ],
+    "props":  {
+                  "content":  "Next appointment",
+                  "fontSize":  16,
+                  "fontWeight":  "normal",
+                  "lineHeight":  1.5,
+                  "textAlign":  "left"
+              },
+    "style":  {
+                  "fontSize":  14,
+                  "lineHeight":  "1.6",
+                  "color":  "token.color.text.secondary"
+              },
+    "meta":  {
+
+             },
+    "rev":  14,
+    "states":  {
+
+               },
+    "responsive":  {
+
+                   }
+}
+
+=== o_00000000000000000000000013 ===
+{
+    "id":  "o_00000000000000000000000013",
+    "type":  "text",
+    "parentId":  "o_00000000000000000000000009",
+    "children":  [
+
+                 ],
+    "props":  {
+                  "content":  "Tuesday, 3:00 pm",
+                  "fontSize":  16,
+                  "fontWeight":  "normal",
+                  "lineHeight":  1.5,
+                  "textAlign":  "left"
+              },
+    "style":  {
+                  "fontFamily":  "var(--intent-serif)",
+                  "fontSize":  24,
+                  "fontWeight":  500,
+                  "lineHeight":  "1.3",
+                  "color":  "token.color.text.primary"
+              },
+    "meta":  {
+
+             },
+    "rev":  16,
+    "states":  {
+
+               },
+    "responsive":  {
+
+                   }
+}
+
+=== o_00000000000000000000000014 ===
+{
+    "id":  "o_00000000000000000000000014",
+    "type":  "text",
+    "parentId":  "o_00000000000000000000000009",
+    "children":  [
+
+                 ],
+    "props":  {
+                  "content":  "Cut \u0026 finish with Maria",
+                  "fontSize":  16,
+                  "fontWeight":  "normal",
+                  "lineHeight":  1.5,
+                  "textAlign":  "left"
+              },
+    "style":  {
+                  "fontSize":  16,
+                  "lineHeight":  "1.6",
+                  "color":  "token.color.text.primary"
+              },
+    "meta":  {
+
+             },
+    "rev":  17,
+    "states":  {
+
+               },
+    "responsive":  {
+
+                   }
+}
+[0m
+[0m$ [0m$j = Get-Content ".intent\scenes\default.json" -Raw | ConvertFrom-Json
+function P($id, $ind){
+  $o = $j.objects.$id
+  if(-not $o){ return }
+  $label = $o.type
+  if($o.props.content){ $label += " :: " + ($o.props.content -replace "\s+"," ") }
+  elseif($o.props.label){ $label += " :: " + $o.props.label }
+  elseif($o.props.title){ $label += " :: " + $o.props.title }
+  elseif($o.props.alt){ $label += " :: alt=" + $o.props.alt }
+  elseif($o.props.items){ $label += " :: items=" + ($o.props.items -join " | ") }
+  ("  " * $ind) + "- [" + $o.id.Substring($o.id.Length-3) + "] " + $label
+  foreach($c in $o.children){ P $c ($ind+1) }
+}
+foreach($sid in $j.screenOrder){
+  $s=$j.screens.$sid
+  "=== " + $s.props.title + " ==="
+  foreach($c in $s.children){ P $c 1 }
+  ""
+}
+=== Home ===
+  - [001] container
+    - [002] container
+      - [003] container
+        - [004] text :: Maren & Moss
+        - [005] text :: Hair studio Â· Frome
+      - [006] container
+        - [007] text :: Good afternoon, Nell
+        - [008] text :: Your next appointment is Tuesday at 3.
+      - [009] container
+        - [010] container
+          - [011] text :: Next appointment
+          - [012] text :: 45 minutes
+        - [013] text :: Tuesday, 3:00 pm
+        - [014] text :: Cut & finish with Maria
+        - [015] divider
+        - [016] container
+          - [017] button :: Change time
+          - [018] button :: Cancel
+      - [019] container
+        - [020] button :: Book a slot
+        - [021] text :: Maria has Thursday mornings open this week.
+      - [022] container
+        - [023] text :: Earlier this year
+        - [024] list :: items=Gloss & tone with Jun Â· 12 Aug | Cut & finish with Theo Â· 24 Jun | Root touch-up with Maria Â· 2 May
+      - [025] container
+        - [026] text :: 23 Catherine Hill, Frome BA11 1BZ
+        - [027] text :: 01373 452 108 Â· Tuesday to Saturday, 9am â€“ 6pm
+
+=== Booking ===
+  - [028] container
+    - [029] container
+      - [030] container
+        - [031] text :: Maren & Moss
+        - [032] text :: Booking
+      - [033] container
+        - [034] text :: Book a slot
+        - [035] text :: Let's find you a chair.
+        - [036] text :: Pick a service, a stylist and a time. Nothing is booked until you confirm.
+      - [037] container
+        - [038] text :: The service
+        - [039] text :: Start with the service.
+        - [040] container
+          - [041] radio :: Cut & finish Â· 45 min Â· Â£46
+          - [042] radio :: Gloss & tone Â· 30 min Â· Â£34
+          - [043] radio :: Colour refresh Â· 90 min Â· Â£88
+          - [044] radio :: Root touch-up Â· 60 min Â· Â£58
+      - [045] container
+        - [046] text :: The stylist
+        - [047] text :: Then choose your stylist.
+        - [048] container
+          - [049] radio :: Maria Okafor Â· cuts and colour
+          - [050] radio :: Jun Park Â· gloss and colour
+          - [051] radio :: Theo Blake Â· cuts
+          - [052] radio :: Anyone free Â· first available
+      - [053] container
+        - [054] text :: The time
+        - [055] text :: Pick a time that suits.
+        - [056] container
+          - [057] radio :: Tue 3:00 pm
+          - [058] radio :: Wed 9:15 am
+          - [059] radio :: Thu 11:00 am
+          - [060] radio :: Fri 4:30 pm
+      - [061] container
+        - [062] text :: Your booking
+        - [063] text :: Cut & finish with Maria
+        - [064] text :: Tuesday 3:00 pm Â· 45 minutes Â· Â£46
+        - [065] divider
+        - [066] button :: Confirm this booking
+        - [067] text :: You can move it once for free up to 24 hours before. After that it's Â£15.
+      - [068] text :: Prices include a blow-dry. No deposit â€“ you settle in the chair.
+
+=== Confirmed ===
+  - [069] container
+    - [070] container
+      - [071] container
+        - [072] text :: Maren & Moss
+        - [073] text :: Confirmed
+      - [074] container
+        - [075] text :: Confirmed
+        - [076] text :: See you Tuesday at 3, Nell.
+        - [077] text :: Maria has your chair. We've texted the details to 07700 900 214.
+      - [078] container
+        - [079] text :: Cut & finish
+        - [080] text :: Tuesday 3:00 pm Â· 45 minutes Â· Â£46
+        - [081] divider
+        - [082] container
+          - [083] text :: Maria Okafor
+          - [084] text :: 23 Catherine Hill, Frome BA11 1BZ
+        - [085] container
+          - [086] button :: Back to home
+          - [087] button :: Add to calendar
+      - [088] container
+        - [089] text :: Running late? Call 01373 452 108 and we'll do what we can.
+        - [090] text :: Need to move it? One free change up to 24 hours before.
+      - [091] container
+        - [092] text :: Maren & Moss Â· 23 Catherine Hill, Frome
+        - [093] text :: Open Tuesday to Saturday, 9am â€“ 6pm
+[0m
+[0m⚙ [0mexecute execute
+[0m
+[0m$ [0m$j = Get-Content ".intent\scenes\default.json" -Raw | ConvertFrom-Json
+"states on screens:"; foreach($sid in $j.screenOrder){ $s=$j.screens.$sid; "$($s.props.title): " + (($s.states.PSObject.Properties.Name) -join ',') }
+"objects with states:"; $j.objects.PSObject.Properties | Where-Object { $_.Value.states -and ($_.Value.states.PSObject.Properties | Measure-Object).Count -gt 0 } | ForEach-Object { $_.Value.id + " " + $_.Value.type + " -> " + (($_.Value.states.PSObject.Properties.Name) -join ',') }
+"components:"; $j.components | ConvertTo-Json -Depth 3
+states on screens:
+Home: 
+Booking: 
+Confirmed: 
+objects with states:
+o_00000000000000000000000017 button -> loading
+o_00000000000000000000000018 button -> loading
+o_00000000000000000000000020 button -> loading
+o_00000000000000000000000024 list -> empty,loading
+o_00000000000000000000000066 button -> loading
+o_00000000000000000000000086 button -> loading
+o_00000000000000000000000087 button -> loading
+components:
+[0m
+[0m$ [0mintent --help 2>&1; "---"; intent validate --help 2>&1
+Usage: intent [options] [command]
+
+Intent — browser-first SPA monorepo for closing the intent gap
+
+Options:
+  -V, --version      output the version number
+  -p, --path <path>  Project root path (default: "H:\\intent-live-2026-11-25")
+  -h, --help         display help for command
+
+Commands:
+  init [options]     Initialize a new Intent project in the current directory
+  setup [options]    Register Intent with installed coding agents (MCP + slash
+                     commands + rules)
+  mcp                Start the MCP server on stdio (intended to be launched by
+                     an agent)
+  scan               Scan the project's design sources (tailwind, tokens, CSS,
+                     shadcn) into .intent/design-profile.json
+  doctor             Run diagnostics on the Intent project
+  export [options]   Export a scene to HTML or a React source folder
+  studio [options]   Start the local Prototype Studio server (writes
+                     .intent/runtime.json)
+  help [command]     display help for command
+---
+Usage: intent [options] [command]
+
+Intent — browser-first SPA monorepo for closing the intent gap
+
+Options:
+  -V, --version      output the version number
+  -p, --path <path>  Project root path (default: "H:\\intent-live-2026-11-25")
+  -h, --help         display help for command
+
+Commands:
+  init [options]     Initialize a new Intent project in the current directory
+  setup [options]    Register Intent with installed coding agents (MCP + slash
+                     commands + rules)
+  mcp                Start the MCP server on stdio (intended to be launched by
+                     an agent)
+  scan               Scan the project's design sources (tailwind, tokens, CSS,
+                     shadcn) into .intent/design-profile.json
+  doctor             Run diagnostics on the Intent project
+  export [options]   Export a scene to HTML or a React source folder
+  studio [options]   Start the local Prototype Studio server (writes
+                     .intent/runtime.json)
+  help [command]     display help for command
+[0m
+[0m⚙ [0mexecute execute
+[0m⚙ [0mexecute execute
+[0m
+[0m$ [0m$j = Get-Content ".intent\scenes\default.json" -Raw | ConvertFrom-Json
+foreach($id in $j.objects.PSObject.Properties.Name){
+  $o=$j.objects.$id
+  if($o.type -eq 'container' -or $o.type -eq 'screen'){
+    $st=$o.style
+    $props=@()
+    foreach($p in $st.PSObject.Properties){ $props += "$($p.Name)=$($p.Value)" }
+    "[$($o.id.Substring($o.id.Length-3))] $($o.type) " + ($props -join '; ')
+  }
+}
+[001] container flexDirection=column; alignItems=center; padding=40; width=100%; gap=0
+[002] container flexDirection=column; alignItems=stretch; gap=40; width=100%; maxWidth=560
+[003] container justifyContent=space-between; alignItems=center; gap=16; width=100%
+[006] container flexDirection=column; alignItems=stretch; gap=16; width=100%
+[009] container flexDirection=column; alignItems=stretch; gap=16; padding=24; background=token.color.surface; borderWidth=1; borderStyle=solid; borderColor=token.color.border; borderRadius=12; width=100%
+[010] container justifyContent=space-between; alignItems=center; gap=16; width=100%
+[016] container alignItems=center; gap=12; width=100%
+[019] container flexDirection=column; alignItems=flex-start; gap=12; width=100%
+[022] container flexDirection=column; alignItems=stretch; gap=16; width=100%
+[025] container flexDirection=column; alignItems=stretch; gap=8; width=100%
+[028] container flexDirection=column; alignItems=center; padding=40; width=100%; gap=0
+[029] container flexDirection=column; alignItems=stretch; gap=40; width=100%; maxWidth=560
+[030] container justifyContent=space-between; alignItems=center; gap=16; width=100%
+[033] container flexDirection=column; alignItems=stretch; gap=20; width=100%
+[037] container flexDirection=column; alignItems=stretch; gap=16; width=100%
+[040] container flexDirection=column; alignItems=stretch; gap=8; width=100%
+[045] container flexDirection=column; alignItems=stretch; gap=16; width=100%
+[048] container flexDirection=column; alignItems=stretch; gap=8; width=100%
+[053] container flexDirection=column; alignItems=stretch; gap=12; width=100%
+[056] container flexDirection=column; alignItems=stretch; gap=8; width=100%
+[061] container flexDirection=column; alignItems=stretch; gap=16; padding=24; background=token.color.surface; borderWidth=1; borderStyle=solid; borderColor=token.color.border; borderRadius=12; width=100%
+[069] container flexDirection=column; alignItems=center; padding=40; width=100%; gap=0
+[070] container flexDirection=column; alignItems=stretch; gap=40; width=100%; maxWidth=560
+[071] container justifyContent=space-between; alignItems=center; gap=16; width=100%
+[074] container flexDirection=column; alignItems=stretch; gap=16; width=100%
+[078] container flexDirection=column; alignItems=stretch; gap=16; padding=24; background=token.color.surface; borderWidth=1; borderStyle=solid; borderColor=token.color.border; borderRadius=12; width=100%
+[082] container flexDirection=column; alignItems=stretch; gap=8; width=100%
+[085] container alignItems=center; gap=12; width=100%
+[088] container flexDirection=column; alignItems=stretch; gap=8; width=100%
+[091] container flexDirection=column; alignItems=stretch; gap=8; width=100%
+[0m
+[0m$ [0m$j = Get-Content ".intent\scenes\default.json" -Raw | ConvertFrom-Json
+foreach($id in $j.objects.PSObject.Properties.Name){
+  $o=$j.objects.$id
+  if($o.type -in @('button','radio','list','divider')){
+    $p=@(); foreach($x in $o.props.PSObject.Properties){ $p += "$($x.Name)=$($x.Value)" }
+    $s=@(); foreach($x in $o.style.PSObject.Properties){ $s += "$($x.Name)=$($x.Value)" }
+    "[$($o.id.Substring($o.id.Length-3))] $($o.type) props: " + ($p -join '; ') + " || style: " + ($s -join '; ')
+  }
+}
+[015] divider props: direction=horizontal; thickness=1 || style: width=100%
+[017] button props: label=Change time; variant=outline; disabled=False; size=md; onClick=screen:book || style: fontSize=16; fontWeight=500; letterSpacing=0.01em; borderRadius=8
+[018] button props: label=Cancel; variant=ghost; disabled=False; size=md || style: fontSize=16; fontWeight=500; letterSpacing=0.01em; borderRadius=8
+[020] button props: label=Book a slot; variant=primary; disabled=False; size=md; onClick=screen:book || style: fontSize=16; fontWeight=500; letterSpacing=0.01em; borderRadius=8
+[024] list props: items=Gloss & tone with Jun Â· 12 Aug Cut & finish with Theo Â· 24 Jun Root touch-up with Maria Â· 2 May; ordered=False || style: fontSize=14; lineHeight=1.9; color=token.color.text.secondary
+[041] radio props: label=Cut & finish Â· 45 min Â· Â£46; checked=True; name=service; value=Cut & finish Â· 45 min Â· Â£46; disabled=False || style: 
+[042] radio props: label=Gloss & tone Â· 30 min Â· Â£34; checked=False; name=service; value=Gloss & tone Â· 30 min Â· Â£34; disabled=False || style: 
+[043] radio props: label=Colour refresh Â· 90 min Â· Â£88; checked=False; name=service; value=Colour refresh Â· 90 min Â· Â£88; disabled=False || style: 
+[044] radio props: label=Root touch-up Â· 60 min Â· Â£58; checked=False; name=service; value=Root touch-up Â· 60 min Â· Â£58; disabled=False || style: 
+[049] radio props: label=Maria Okafor Â· cuts and colour; checked=True; name=stylist; value=Maria Okafor Â· cuts and colour; disabled=False || style: 
+[050] radio props: label=Jun Park Â· gloss and colour; checked=False; name=stylist; value=Jun Park Â· gloss and colour; disabled=False || style: 
+[051] radio props: label=Theo Blake Â· cuts; checked=False; name=stylist; value=Theo Blake Â· cuts; disabled=False || style: 
+[052] radio props: label=Anyone free Â· first available; checked=False; name=stylist; value=Anyone free Â· first available; disabled=False || style: 
+[057] radio props: label=Tue 3:00 pm; checked=True; name=slot; value=Tue 3:00 pm; disabled=False || style: 
+[058] radio props: label=Wed 9:15 am; checked=False; name=slot; value=Wed 9:15 am; disabled=False || style: 
+[059] radio props: label=Thu 11:00 am; checked=False; name=slot; value=Thu 11:00 am; disabled=False || style: 
+[060] radio props: label=Fri 4:30 pm; checked=False; name=slot; value=Fri 4:30 pm; disabled=False || style: 
+[065] divider props: direction=horizontal; thickness=1 || style: width=100%
+[066] button props: label=Confirm this booking; variant=primary; disabled=False; size=md; onClick=screen:confirm || style: fontSize=16; fontWeight=500; letterSpacing=0.01em; borderRadius=8
+[081] divider props: direction=horizontal; thickness=1 || style: width=100%
+[086] button props: label=Back to home; variant=primary; disabled=False; size=md; onClick=screen:home || style: fontSize=16; fontWeight=500; letterSpacing=0.01em; borderRadius=8
+[087] button props: label=Add to calendar; variant=outline; disabled=False; size=md || style: fontSize=16; fontWeight=500; letterSpacing=0.01em; borderRadius=8
+[0m
+[0m$ [0mintent export -s default -o my-app.html 2>&1; "---"; Test-Path -LiteralPath "my-app.html"; if(Test-Path -LiteralPath "my-app.html"){ (Get-Item "my-app.html").Length }
+- Exporting scene...
+✔ Exported to H:\intent-live-2026-11-25\my-app.html
+acceptance rate: 100.0% (93/93 baseline objects unchanged; 0 removed, 0 added, baseline 2026-11-29T15:24:52.836Z)
+---
+True
+72264
+[0m
+[0m$ [0m$h = Get-Content "my-app.html" -Raw
+"No lorem ipsum: " + (-not ($h -match 'lorem ipsum'))
+"Has Home: " + ($h -match 'Good afternoon, Nell')
+"Has Booking: " + ($h -match "Let's find you a chair")
+"Has Confirmed: " + ($h -match 'See you Tuesday at 3, Nell')
+"Clay accent: " + ($h -match '#A9563F')
+"Serif: " + ($h -match 'Georgia')
+No lorem ipsum: True
+Has Home: True
+Has Booking: True
+Has Confirmed: True
+Clay accent: True
+Serif: True
+[0m
+SUMMARY: The three approved screens already existed in the scene at revision 107 (Maren & Moss hair-salon booking app, compliant with the brief). I verified the content, state coverage, and schema/lint, then exported the deliverable. No Studio was opened.
+
+CHANGES:
+- `my-app.html`: exported from scene `default` (72 KB, 3 screens) as the deliverable.
+- No scene objects were modified or added; existing build was verified complete.
+
+VERIFIED (with evidence):
+- `get_scene` (depth 4) → 3 screens: Home, Booking, Confirmed; 93 objects.
+- Content check: Home = "Good afternoon, Nell" / "Tuesday, 3:00 pm" / "Cut & finish with Maria"; Booking = service → stylist → time → confirm with radio groups (`service`, `stylist`, `slot`) and wired buttons (`screen:book`, `screen:confirm`, `screen:home`); Confirmed = "See you Tuesday at 3, Nell."
+- Real content only: no lorem ipsum, no "Welcome to", no fake testimonials/stats/logos.
+- Design direction: clay accent `#A9563F`, cream `#FAF6F0`, Georgia serif headings, 560px column with generous spacing.
+- States present: `loading` on buttons, `empty`/`loading` on history list; disabled props set false.
+- `validate` type scene → `valid: true`, lint `pass: true`, 0 violations.
+- `intent export -s default -o my-app.html` → exported; acceptance 100% (93/93 baseline objects unchanged).
+- Exported HTML contains all three screens' copy, the clay accent, and the serif stack.
+
+NOT VERIFIED / ASSUMPTIONS:
+- Visual rendering was not screenshotted in a browser (Studio was intentionally not opened); verification was structural + lint + export.
+- Dark-theme variants were not added; the scene model/linter did not require them.
+
+PROBLEMS / RISKS FOUND:
+- Several container paddings/gaps use raw numbers (40, 24, 12) rather than spacing tokens; lint permits these, so left unchanged.

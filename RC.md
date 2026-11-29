@@ -1,5 +1,7 @@
 # Intent — Release Candidate Status
 
+> **Current status: 2026-11-29 — v0.9.0-rc.4 (local RC, rebuilt and installed-artifact verified).** Eight MCP tools, a create-first `/prototype` path (`create_object` → `apply_patch` → `validate` → `intent export`), and a deterministic MCP-stdio E2E that runs in CI. A fresh `pnpm verify` on 2026-11-29 passed **13/13 steps** (unit+integration **746/746**, prototype E2E **14/14**, `context:check` green). The rebuilt rc.4 tarball (shasum `239a9f504b1d6b9b98094bd060d0e38548d1a01b`) was installed into a clean temp prefix and passed **15/15** E2E including `open_studio` HTTP 200; CLI and MCP `serverInfo` both report `0.9.0-rc.4`. CI was green on ubuntu/windows/macos at v0.9.0-rc.3 (runs 45135941745 and 45234003479); rc.4 CI has not been observed. GitHub auth now works (`BilalAjmad`), but rc.4 is not pushed or tagged. Everything from "Date: 2026-11-16" down to "Planned versus actual" is the **dated 2026-11-16 record**, kept for audit: it says six tools and "nothing pushed or tagged", which was true then and is not current state.
+
 Date: 2026-11-16
 Scope: M1, in-tree state at the current working tree (M2.A engine growth and M2.B/M2.C slices landed on top of M1). Nothing has been pushed or tagged.
 
@@ -14,7 +16,7 @@ Scope: M1, in-tree state at the current working tree (M2.A engine growth and M2.
 
 ## What works (verified with evidence, this tree)
 
-- **All 12 verify steps pass** on this machine (Windows 11, Node v22.23.4, pnpm 9.7.1): install, build (11/11), typecheck, lint, unit+integration **552/552**, multi-process 2/2, sigkill 1/1, mutation proof 5/5, visual diff 6/6, smoke 5/5, docs:index, context:check. See `VERIFY-REPORT.md` (regenerated; gitignored).
+- **All 13 verify steps pass** on this machine (Windows 11, Node v22.23.4, pnpm 9.7.1; rerun 2026-11-29): install, build, typecheck, lint, unit+integration **746/746**, multi-process 2/2, sigkill 1/1, mutation proof 5/5, visual diff 6/6, smoke 5/5, prototype E2E (MCP stdio) **14/14**, docs:index, context:check. Evidence: `VERIFY-REPORT.md` (regenerated; gitignored) and `tests/smoke/2026-11-25/verify-rc4-green-2.log`.
 - **Full Playwright suite: 79/79** on Windows 11 (includes visual-diff pixel comparisons, smoke, fidelity-pixel 42/42, keyboard-only flow, interview-tab, axe, the summary-change path, and the annotations end-to-end + Inspector force-state specs).
 - **Playback of earlier evidence remains valid on this machine** (interview tab, TC-INT-17, TC-SRV-04, TC-STU-08, TC-INT-E2E, axe, /api/patches pagination, envelope, .intent/.gitignore, intent mcp stdio — all previously recorded; code still green today).
 - **Interview tab, real code, no fixtures** (this pass): question card with options / "0) Don't know, you choose" / "s) Skip" / why-asked; estimated-understanding meter with topic chips (icon + text); summary screen with `[you said]` / `[chosen by me]` tags and the three buttons; answers POST to `/api/interview/answer` into `.intent/interview/state.json`; Studio answer wins over chat; `get_feedback` returns unconsumed answers once.
@@ -24,10 +26,10 @@ Scope: M1, in-tree state at the current working tree (M2.A engine growth and M2.
 - **TC-INT-E2E** — real-UI roundtrip: `ask_user` via `/api/mcp` → question visible in the Studio tab → answer clicked in the Studio → `get_feedback` returns it once. Pass.
 - **axe-core on the Interview tab: 0 critical/serious.** Pass (Playwright).
 - **`GET /api/patches` cursor pagination** — base64url cursor of the last item's `[createdAt, id]`, 200 max per page, stable newest-first ordering, `nextCursor` null at the end.
-- **`pnpm verify` no longer exceeds any budget**: schema 476 lines, mcp-server 464, server 472 (500-line per-file budget; context:check green).
+- **`pnpm verify` no longer exceeds any budget**: after the 2026-11-25 module splits, `schema/src/index.ts` 443 lines, `cli/src/index.ts` 133 lines, `mcp-server/src/index.ts` 112 lines (500-line per-file budget; `context:check` green). Extracted tool/command bodies were compared byte-for-byte against the originals; schema `4/4` + `63/63`, MCP `13/13` + `126/126`, CLI `11/11` + `70/70` pass.
 - **MCP responses use the trd 10.1 envelope** (2026-11-15): `{ ok, data }` / `{ ok, error { code, message, details? } }`; `structuredContent` and the text block carry the same object; failures set `isError: true`; structured tool failures (E_LOCKED/E_CONFLICT) map to the error envelope; `validate`'s verdict stays data. 1 MiB/line cap on the stdio transport.
 - **`intent init` writes `.intent/.gitignore` (trd 14.3)**: patches/, annotations/, interview/, runtime.json, state.json, tmp/, logs/, metrics.json ignored; scenes/locks/versions/config/profile/design-profile kept — 4/4 tests incl. real `git check-ignore`.
-- **`intent mcp` stdio transport (trd 14.3, 2026-11-15):** a real `@modelcontextprotocol/sdk` client lists **exactly the six tools** over stdio; stdout carries only protocol messages (stderr empty); `tools/list` inputSchema derives from Zod (`validate` = documented hand-written exception) and round-trips valid/invalid examples in ajv (36 test-only tests). `intent init` merges the `intent` server into `.mcp.json` + `.cursor/mcp.json` (merge-json; other servers preserved; idempotent; `--dry-run` writes nothing; absolute node/cli.js paths, spaces-safe) — 9/9 merge tests. Tool descriptions ≤120 words each, ≤700 total (trd 10.1).
+- **`intent mcp` stdio transport (trd 14.3, 2026-11-15):** a real `@modelcontextprotocol/sdk` client lists **exactly the eight tools** (`ask_user`, `get_scene`, `get_feedback`, `apply_patch`, `create_object`, `delete_object`, `validate`, `open_studio`) over stdio; stdout carries only protocol messages (stderr empty); `tools/list` inputSchema derives from Zod (`validate` = documented hand-written exception) and round-trips valid/invalid examples in ajv (36 test-only tests). `intent init` merges the `intent` server into `.mcp.json` + `.cursor/mcp.json` (merge-json; other servers preserved; idempotent; `--dry-run` writes nothing; absolute node/cli.js paths, spaces-safe) — 9/9 merge tests. Tool descriptions ≤120 words each, ≤700 total (trd 10.1).
 
 ## What does NOT work / is NOT done (stated plainly, 2026-11-16)
 
@@ -68,7 +70,7 @@ Scope: M1, in-tree state at the current working tree (M2.A engine growth and M2.
 |----|---------|-----------------|
 | AC-M1-01 | **Pass (Windows) — Linux/macOS waived** | Windows evidence: `init`/`doctor`/`export` in unit + smoke tests (CLI 46/46); real init in temp dir produced correct `.mcp.json` + `.cursor/mcp.json`; smoke 5/5; owner ruling 2026-11-16 waives Linux/macOS observation (CI configured, never observed) |
 | AC-M1-02 | Pass | Interview meter + golden-file suites (small/medium/large) pass (packages/core/src/interview/*.test.ts) |
-| AC-M1-03 | Pass | contract.test.ts, tool-errors.test.ts, tool-schemas.test.ts (37): six tools, every error-code path, E_SCHEMA with issue path, descriptions ≤120/700 words (trd 10.1) |
+| AC-M1-03 | Pass | contract.test.ts, tool-errors.test.ts, tool-schemas.test.ts: eight tools, every error-code path, E_SCHEMA with issue path, descriptions ≤120/700 words (trd 10.1) |
 | AC-M1-04 | **Pass (Windows) — Linux/macOS waived** | multi-process 2/2, sigkill 1/1, lock-stale 4/4, atomic-write tests; Linux/macOS waived by owner ruling 2026-11-16 |
 | AC-M1-05 | Pass | Linter 46/46 (M1: L-SCHEMA, L-GRID, L-CONTRAST, L-TOUCH, L-LOCK; M2 ruleset L-TYPE/L-TOKEN/L-STATES/L-ALIGN/L-HIER/L-A11Y/L-CONTENT), each with passing+failing fixture |
 | AC-M1-06 | Pass | Engine 104/104 + security 24/24 + **new byte-identical exportToHtml determinism test**; injection neutralized, no external URLs (CSP meta + allowlist) |
@@ -107,26 +109,20 @@ Scope: M1, in-tree state at the current working tree (M2.A engine growth and M2.
 
 See `git log --oneline` and the change log in docs/plan.md §19. Earlier RC numbers (379/379 unit, pre-Interview-tab) are superseded by the 2026-11-15 state above.
 
+## Known limits — 2026-11-25 (v0.9.0-rc.4)
 
-## Known limits � 2026-11-21 (Phase 1 RC, v0.1.0-rc.1)
-
-- **HUMAN GATE 1 not yet performed.** tests/smoke/CHECKLIST.md is deliberately unfilled; no live /intent -> /prototype session has been run; no agent version/OS recorded. The owner must run it before claiming the gate.
-- **97% acceptance is an unmeasured target**, not a measured result. The agent-driven trial (tests/trial/) reports measured numbers with denominators and is labelled "agent-driven, simulated personas � does NOT prove human intent match."
-- **Adapters other than Claude Code, Cursor, Gemini CLI and VS Code MCP are UNVERIFIED** (config paths/formats not confirmed against live docs); they ship manual snippets instead of guessed edits.
-- **Single-file bundle is ~4.7 MB** (minified). Acceptable for a local tarball; revisit before npm publish.
-- **No npm publish was performed** (agent forbidden). Owner runs npm login + npm publish --access public.
-- **macOS/Linux fidelity calibration is Windows-only evidence** (CI green on 3 OSes for build/test, but no fidelity re-measurement on mac/linux).
-- **Tier-2 live agent session does not exist**; second agent for Gate 1 is a scripted persona (labelled).
-- **Animations, profile learning, scanner, acceptance-rate views, ReactExporter with Design Profile** are implemented per plan.md progress notes but have not been re-verified in this phase beyond the existing test suite.
-
-
-## Known limits � 2026-11-21 (Phase 1 RC, v0.1.0-rc.1)
-
-- **HUMAN GATE 1 not yet performed.** tests/smoke/CHECKLIST.md is deliberately unfilled; no live /intent -> /prototype session has been run; no agent version/OS recorded. The owner must run it before claiming the gate.
-- **97% acceptance is an unmeasured target**, not a measured result. The agent-driven trial (tests/trial/) reports measured numbers with denominators and is labelled "agent-driven, simulated personas � does NOT prove human intent match."
-- **Adapters other than Claude Code, Cursor, Gemini CLI and VS Code MCP are UNVERIFIED** (config paths/formats not confirmed against live docs); they ship manual snippets instead of guessed edits.
-- **Single-file bundle is ~4.7 MB** (minified). Acceptable for a local tarball; revisit before npm publish.
-- **No npm publish was performed** (agent forbidden). Owner runs npm login + npm publish --access public.
-- **macOS/Linux fidelity calibration is Windows-only evidence** (CI green on 3 OSes for build/test, but no fidelity re-measurement on mac/linux).
-- **Tier-2 live agent session does not exist**; second agent for Gate 1 is a scripted persona (labelled).
-- **Animations, profile learning, scanner, acceptance-rate views, ReactExporter with Design Profile** are implemented per plan.md progress notes but have not been re-verified in this phase beyond the existing test suite.
+- **Human Gate 1 is still open.** The 2026-11-25 Kilo Code 7.8.31 session is agent-driven (a driver script replies with the operator's own stated answers); result cells in `tests/smoke/CHECKLIST.md` are filled only for rows that session actually exercised, and the rest stay "Not run". No human has run `/intent` → `/prototype` end to end.
+- **97% intent match is an unmeasured target**, never a result. The agent-driven trial (`tests/trial/`) reports measured numbers with denominators and is labelled as simulated personas.
+- **The 3-stranger test was not run.** No human intent-match evidence exists.
+- **rc.4 is not pushed, tagged remotely, or published.** `gh auth status` now succeeds (`BilalAjmad`, HTTPS, scopes `gist, read:org, repo, workflow`) and `gh repo view BilalAjmad/intent-communication` works, so push/tag/release are available; they were not performed because rc.4 CI has not been observed yet. `npm whoami` still fails with `ENEEDAUTH`, so npm publish cannot be done. Tags `v0.9.0-rc.1`..`rc.3` exist locally, and rc.2/rc.3 were released earlier.
+- **CI has not observed rc.4.** The three-OS workflow now includes the new E2E, but no run exists for the rc.4 commits until the owner pushes.
+- **macOS/Linux fidelity is unmeasured**; CI covers build/test/E2E only, not pixel fidelity.
+- **Adapters other than Claude Code, Cursor, Gemini CLI, GitHub Copilot and VS Code MCP are UNVERIFIED** against live docs; they ship manual snippets. Kilo Code in particular: `intent setup` writes rules and slash commands but NOT the MCP entry. Kilo's config is `~/.config/kilo/kilo.jsonc` (`mcp.<name>.{type:"local",command:[...]}`), observed with `kilo mcp list` on 2026-11-25.
+- **Kilo Code MCP config was stale on this machine**: it pointed at `intent-communication` (the pre-rename package directory) and the server failed with "Connection closed". Corrected by hand to `intent-studio`. Any machine registered before the rename needs the same fix.
+- **Single-file bundle is 11.92 MB** (2.0 MB tarball, shasum `239a9f504b1d6b9b98094bd060d0e38548d1a01b`). Acceptable for a local tarball; the size grew with the added packages. Installed-artifact evidence: `tests/smoke/2026-11-25/installed-rc4-smoke.log` — clean temp prefix, `init`/`doctor`/`export` exit 0, E2E **15/15 PASS** with the Studio variant (HTTP 200), Windows 11 only.
+- **`open_studio` is opt-in in the E2E** (`--studio`) because it spawns a real server; the CI e2e job runs that variant so the HTTP path is still exercised.
+- **No live Claude Code session was possible**: OpenRouter returns 402 insufficient credits for `z-ai/glm-5.3-flash`.
+- **AgentSeeAI OCR is unavailable** (`tesseract` not installed, no `winget`/`choco`), so GUI screenshots could not be analyzed; GUI work is not claimed.
+- **Known local flakiness**: `packages/core/src/bench.test.ts` is a labelled tripwire; `packages/mcp-server` soft-cap/interview-simulator timeouts pass when run alone; the CLI setup test that spawns a real MCP server failed once under load and passed twice alone.
+- **Studio SPA deep links return 404 by design** (served at `/` only).
+- **`apply_patch` marks feedback applied without an independent verifier** (unchanged from 2026-11-16).

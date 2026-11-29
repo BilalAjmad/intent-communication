@@ -10,8 +10,8 @@
 ### Option 1 — global auto (no commands in every session)
 
 ```powershell
-npm install -g <path-to>/intent-studio-1.0.0.tgz
-intent --version   # 1.0.0
+npm install -g <path-to>/intent-studio-0.9.0-rc.4.tgz
+intent --version   # 0.9.0-rc.4
 ```
 
 `intent init` in a project merges the MCP server into that project's agent configs;
@@ -54,16 +54,20 @@ a manual snippet rather than a guessed config edit.
 ### From a portable tarball (local, built today)
 
 ```powershell
-# Tarball lives at dist-install/intent-studio-1.0.0.tgz in this repo.
-npm install -g <path-to>/intent-studio-1.0.0.tgz
-intent --version   # 1.0.0
+# Tarball lives at dist-install/intent-studio-0.9.0-rc.4.tgz in this repo.
+npm install -g <path-to>/intent-studio-0.9.0-rc.4.tgz
+intent --version   # 0.9.0-rc.4
 ```
 
-The single-file bundle works from any folder (`intent init`, `intent doctor` verified on a fresh project on 2026-11-19).
-To make it installable from GitHub, upload the tarball to a GitHub release (needs owner go-ahead), e.g.:
+The single-file bundle works from any folder: on 2026-11-29 the rebuilt rc.4 tarball
+(shasum `239a9f504b1d6b9b98094bd060d0e38548d1a01b`) was installed into a clean temp
+prefix and passed `init`, `doctor`, `export`, and a 15/15 MCP-stdio E2E including a
+working `open_studio` URL. Evidence: `tests/smoke/2026-11-25/installed-rc4-smoke.log`.
+To make it installable from GitHub, upload the tarball to a GitHub release (needs owner
+go-ahead; **not uploaded yet**), e.g.:
 
 ```powershell
-npm install -g https://github.com/BilalAjmad/intent-communication/releases/download/v0.1.0-rc.1/intent-studio-1.0.0.tgz
+npm install -g https://github.com/BilalAjmad/intent-communication/releases/download/v0.9.0-rc.4/intent-studio-0.9.0-rc.4.tgz
 ```
 
 ### From source
@@ -116,7 +120,7 @@ node packages/cli/dist/cli.js doctor
 
 ## Connect an agent
 
-These steps come from `docs/versions.md` (checked 2026-11-15 against the official docs). **No live agent session has been driven end-to-end by this repo** — the Tier 1 checklist (tests/smoke/CHECKLIST.md) is deliberately empty; these steps describe what the docs say, not what was observed.
+These steps come from `docs/versions.md` (checked 2026-11-21 against the official docs). **No human live agent session has been driven end-to-end by this repo** — an agent-driven Kilo Code session and scripted E2E runs are recorded in `tests/smoke/CHECKLIST.md`, with the human-gate rows left "Not run". These steps describe what the docs say plus what those agent-driven runs observed; they are not a human trial.
 
 ### Claude Code (project scope, `.mcp.json`)
 
@@ -129,7 +133,7 @@ These steps come from `docs/versions.md` (checked 2026-11-15 against the officia
 Equivalent by hand, from the docs: `claude mcp add --scope project intent -- <node> <cli.js> mcp`
 
 1. Run `claude` in the project. A project-scoped server from `.mcp.json` is shown as **pending approval** and is NOT connected until you approve it in the interactive session (workspace trust).
-2. Approve it, then `claude mcp list` should show it connected, with six tools.
+2. Approve it, then `claude mcp list` should show it connected, with eight tools.
 3. Claude Code sets `CLAUDE_PROJECT_DIR` for the spawned server.
 
 ### Cursor (project scope, `.cursor/mcp.json`)
@@ -163,7 +167,7 @@ For visual editing: `/prototype` — switches the session to the Studio workflow
 
 ## First session script
 
-> Honest status: steps involving a live agent have NOT been executed by this repo. They are the intended flow, not measured results. The protocol-level roundtrip (agent asks via `ask_user` → answer in Studio → `get_feedback` returns it once) IS tested over real stdio + the official SDK.
+> Honest status: steps involving a **human** live agent have NOT been executed by this repo. An agent-driven Kilo Code session started the interview from a plain prompt, and a deterministic MCP-stdio E2E drives the create-first path end to end; neither is a human trial. The protocol-level roundtrip (agent asks via `ask_user` → answer in Studio → `get_feedback` returns it once) IS tested over real stdio + the official SDK (15/15 on the installed rc.4 artifact, including `open_studio`).
 
 1. Open the agent in your project
 2. Say: "Design a booking app for my salon"
@@ -204,13 +208,13 @@ The Studio is a local web app served by `packages/server` at `http://127.0.0.1:<
 ## Honest section
 
 - **Interview (final master order 2026-11-21):** there is **no hard question limit** — the interview keeps asking, past the soft cap, until every required topic is covered with stated evidence and the user picks "Exactly right". The meter is an honest estimate and the **server caps it at 89 while any required topic is uncovered**; 100 is reachable only from real evidence. The "97–99% acceptance target" belongs to the acceptance-rate story (two numbers: initial match, final match); 97% there is a target, never a claim.
-- **Intent makes no network requests. Your coding agent may send scene and
+- **Intent makes no network requests.** Your coding agent may send scene and
   interview content to its own model provider. No API key is needed for Intent.
 - The Interview tab, the SSE replay/resync path and the patch queue are tested and
-  pass on this machine (Windows). What is NOT done: a live agent
-  end-to-end session (Tier 1 checklist empty), M2/M3 features (drag/resize,
-  pencil, Scanner, profile learning, React export), macOS/Linux evidence
-  (CI unobserved), and any claim that Intent measures 97-99% intent match.
+  pass on this machine (Windows). What is **NOT** done: a human live agent
+  end-to-end session (`tests/smoke/CHECKLIST.md` keeps those rows "Not run"),
+  the RenderModel refactor / M2.C remainder / M3, macOS/Linux fidelity evidence,
+  and any claim that Intent measures 97-99% intent match. See `RC.md` → "Known limits".
 
 ## Uninstall
 

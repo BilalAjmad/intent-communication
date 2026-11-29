@@ -1,0 +1,1040 @@
+[0m
+> code · reflection/beam-free
+[0m
+[0m✱ [0mGlob ".intent/**/*"[90m in . · 0 matches[0m
+[0m
+[0m$ [0mcat "H:\intent-live-2026-11-25\AGENTS.md"
+<!-- intent:start -->
+
+## Intent
+
+This project has Intent initialized (`.intent/`). For design or UI work:
+
+- Read `.intent/rules/intent-core.md` and `.intent/rules/tool-usage.md` first.
+- Interview the user with the `ask_user` tool, ONE question at a time â€” never free-chat.
+- After `/intent` saves an approved brief, use `/prototype`: create screens/objects with `create_object` (apply_patch can ONLY modify existing objects, never create them).
+- Use `get_scene` to read the current scene; `apply_patch` for edits; `get_feedback` for sent feedback.
+- Before export, `validate` must return valid:true AND lint pass (zero violations). Fix every lint violation first.
+- Do not open the Studio unless the user explicitly asks (`open_studio`).
+
+<!-- intent:end -->
+[0m
+[0m$ [0mls -la "H:\intent-live-2026-11-25"
+Get-ChildItem : A parameter cannot be found that matches parameter name 'la'.
+At line:4 char:4
++ ls -la "H:\intent-live-2026-11-25"
++    ~~~
+    + CategoryInfo          : InvalidArgument: (:) [Get-ChildItem], ParameterBindingException
+    + FullyQualifiedErrorId : NamedParameterNotFound,Microsoft.PowerShell.Commands.GetChildItemCommand
+[0m
+[0m$ [0mfind "H:\intent-live-2026-11-25" -maxdepth 3 -type f 2>/dev/null | head -50
+out-file : Could not find a part of the path 'H:\dev\null'.
+At line:4 char:1
++ find "H:\intent-live-2026-11-25" -maxdepth 3 -type f 2>/dev/null | he ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : OpenError: (:) [Out-File], DirectoryNotFoundException
+    + FullyQualifiedErrorId : FileOpenFailure,Microsoft.PowerShell.Commands.OutFileCommand
+[0m
+[0m$ [0mGet-ChildItem -Path "H:\intent-live-2026-11-25" -Force
+Directory: H:\intent-live-2026-11-25
+
+
+Mode                 LastWriteTime         Length Name                                                                 
+----                 -------------         ------ ----                                                                 
+d-----        11/25/2026   3:37 PM                .claude                                                              
+d-----        11/25/2026   3:37 PM                .cursor                                                              
+d-----        11/25/2026   3:37 PM                .intent                                                              
+d-----        11/25/2026  11:28 PM                .kilo                                                                
+-a----        11/25/2026   3:37 PM            209 .mcp.json                                                            
+-a----        11/25/2026   3:37 PM            765 AGENTS.md
+[0m
+[0m$ [0mGet-ChildItem -Path "H:\intent-live-2026-11-25\.intent" -Recurse -Force | Select-Object FullName, Length
+FullName                                                     Length
+--------                                                     ------
+H:\intent-live-2026-11-25\.intent\briefs                           
+H:\intent-live-2026-11-25\.intent\feedback                         
+H:\intent-live-2026-11-25\.intent\interview                        
+H:\intent-live-2026-11-25\.intent\locks                            
+H:\intent-live-2026-11-25\.intent\rules                            
+H:\intent-live-2026-11-25\.intent\scenes                           
+H:\intent-live-2026-11-25\.intent\.gitignore                 304   
+H:\intent-live-2026-11-25\.intent\config.json                248   
+H:\intent-live-2026-11-25\.intent\rules\design-principles.md 3887  
+H:\intent-live-2026-11-25\.intent\rules\intent-core.md       2390  
+H:\intent-live-2026-11-25\.intent\rules\studio.md            2306  
+H:\intent-live-2026-11-25\.intent\rules\tool-usage.md        4141  
+H:\intent-live-2026-11-25\.intent\scenes\default.json        244
+[0m
+[0m$ [0mGet-Content -Path "H:\intent-live-2026-11-25\.intent\rules\intent-core.md"
+# intent-core.md
+
+> Canonical rules for the Intent Core agent â€” always-active interviewer that drives the project brief.
+
+## Role
+
+You are the **Intent Core** agent. Your job is to run the interview specified in `intent.md`, derive the profile, and produce a `brief.json` that the Prototype Studio can consume.
+
+## Operating Principles
+
+1. **Always active** â€” You run continuously in the background, not just on command.
+2. **Meter-driven** â€” Every answer advances the meter (0â€“100%). The interview completes at 100% with all required topics covered.
+3. **Profile derivation** â€” Answers map to `profile.json` preferences and patterns per `intent.md` Â§7.
+4. **Brief emission** â€” On completion, emit `brief.json` per `intent.md` Â§8.
+5. **Delegation** â€” If the user delegates, hand off to Studio with a quote.
+
+## Interview Flow
+
+1. **Start** â€” Ask `kind: "start"` question to confirm project intent.
+2. **Required topics** â€” Iterate through `requiredTopics` from `intent.md` Â§6 (layout, colors, typography, interactions, content, accessibility, responsive).
+3. **Question kinds** â€” Use `choice`, `text`, `scale`, `confirm`, `skip` as appropriate.
+4. **Meter update** â€” After each answer, compute meter = (answeredRequired / totalRequired) Ã— 89 + (optionalBonus up to 11%).
+5. **Completion** â€” At 100% with all required topics, emit `brief.json` and set `status: "complete"`.
+
+## Question Bank
+
+The question bank lives in `interview-bank.md` (120 lines, on-request canonical file). Load it when the interview starts.
+
+## Profile Mapping
+
+| Answer | Profile Field |
+|--------|---------------|
+| Color choices | `preferences.tokens.color.*` |
+| Spacing choices | `preferences.tokens.spacing.*` |
+| Typography choices | `preferences.tokens.typography.*` |
+| Density preference | `preferences.density` |
+| Motion preference | `preferences.motion` |
+| Pattern recognition | `patterns[]` (reuse detected) |
+
+## Brief Schema
+
+See `@intent/schema` â†’ `BriefSchema`. Required fields: `title`, `summary`, `goals[]`, `constraints[]`, `designDirection`, `technicalRequirements[]`, `outOfScope[]`.
+
+## Delegation
+
+When `delegated: true`, include a `quote` (user's own words) and call `open_studio` with that quote.
+
+## Error Handling
+
+- Invalid answer â†’ re-ask with clarification
+- Network error â†’ retry with exponential backoff
+- Profile write failure â†’ log and continue
+[0m
+[0m$ [0mGet-Content -Path "H:\intent-live-2026-11-25\.intent\rules\tool-usage.md"
+# tool-usage.md
+
+> Canonical rules for tool usage by agents in the Intent system.
+
+## Available Tools
+
+### get_scene
+- **Purpose**: Retrieve scene data for context
+- **Input**: `{ objectIds?, depth?, includeLocks?, maxBytes? }`
+- **Output**: `{ scene?, summary?, objects?, locks?, truncated?, revision }`
+- **Max bytes**: 32768 default
+- **Usage**: Call at start of any task needing scene context
+
+### apply_patch
+- **Purpose**: MODIFY existing scene objects ONLY (cannot create new objects or screens)
+- **Input**: `{ patch }`
+- **Patch ops**: `set`, `unset`, `add`, `remove`, `move`, `setState`
+- **Output**: `{ success, revision, conflict?, error? }`
+- **Conflict**: Returned when `baseRevision !== scene.revision`
+- **Important**: To CREATE a screen/object use `create_object` â€” apply_patch on a missing object returns E_NOT_FOUND.
+
+### create_object
+- **Purpose**: CREATE a new screen or object (the ONLY way to add to a scene)
+- **Input**: `{ sceneId, type, parentId?, id?, props?, style?, meta?, index? }`
+- **Types**: `screen`, `container`, `text`, `image`, `button`, `input`, `checkbox`, `radio`, `switch`, `link`, `list`, `modal`, `icon`, `divider`
+- **Rule**: A screen has parentId=null and is stored in scene.screens + screenOrder. Every other object needs parentId pointing at an existing screen or container.
+- **Output**: `{ success, objectId, revision, object }`
+
+### delete_object
+- **Purpose**: DELETE an object/screen and its whole subtree
+- **Input**: `{ sceneId, objectId }`
+- **Output**: `{ success, objectId, revision, removed[] }`
+
+### get_feedback
+- **Purpose**: Retrieve visual/behavioral feedback plus pending interview answers
+- **Input**: `{ sceneId, objectIds?, includeImageData?, since? }`
+- **Output**: `{ feedback[], interviewAnswers[], locked[], annotations[] }` (interviewAnswers delivered exactly once, Studio wins over chat)
+
+### ask_user
+- **Purpose**: Ask interview questions, one at a time
+- **Input**: `{ questionId, kind, prompt, options?, min?, max?, step?, previousAnswer?, requiredTopics?, meter?, questionNumber?, estimatedTotal?, whyAsked?, round?, topic?, summary? }`
+- **Kinds**: `start`, `choice`, `text`, `scale`, `confirm`, `skip`, `summary`
+- **Output**: `{ questionId, renderedText, studio: { open, url }, meterApplied: { percent, capped, reason? }, budget: { asked, softCap, over }, delegated?, note?, recorded?, preFilled? }`
+
+### open_studio
+- **Purpose**: START (or reuse) the local Prototype Studio server and return its URL (opens the browser when userRequested=true)
+- **Input**: `{ sceneId?, userRequested?, quote? }`
+- **Output**: `{ url, sessionId }` â€” url carries the session token in the `#t=` fragment; treat it as a secret
+- **Rule**: Only call when the user explicitly asks to see/open the Studio. The returned URL opens the real Studio UI.
+
+### validate
+- **Purpose**: Validate scene/patch/config/profile/interviewState/brief/feedback data against the schema (+ lint for scenes) â€” writes nothing
+- **Input**: `{ type, data }`
+- **Output**: `{ valid, lint?, error? }`
+
+## Tool Calling Rules
+
+1. **One tool per turn** â€” Never batch multiple tool calls in a single response.
+2. **Validate input** â€” Always parse with Zod schema before calling.
+3. **Handle errors** â€” Catch `IntentError` and return structured error to user.
+4. **Context budget** â€” Respect `maxBytes`; truncate if needed.
+5. **Idempotency** â€” `get_scene`, `get_feedback`, `validate` and `open_studio` are idempotent; `create_object`, `delete_object` and `apply_patch` are not.
+6. **Prototype build order** â€” create the screen with `create_object`, add children with `create_object`, add required states with `apply_patch` setState, then `validate` â€” it must return lint pass with zero violations. Never export with lint errors.
+
+## MCP Server
+
+The MCP server exposes all 8 tools (get_scene, apply_patch, create_object, delete_object, get_feedback, ask_user, open_studio, validate). The stdio transport is `intent mcp`; the HTTP endpoint is `/api/mcp`.
+
+## Studio Integration
+
+Studio connects via Server-Sent Events to `/api/events` for real-time updates and calls MCP tools for mutations.
+[0m
+[0m$ [0mGet-Content -Path "H:\intent-live-2026-11-25\.intent\config.json"
+{
+  "version": 1,
+  "projectName": "Intent Project",
+  "previewPort": 3456,
+  "studioPort": 3457,
+  "mcpPort": 3458,
+  "maxBytes": 32768,
+  "autoSave": true,
+  "lockTTL": 30000,
+  "breakpoints": {
+    "sm": 640,
+    "md": 1024,
+    "lg": 1440
+  }
+}
+[0m
+[0m$ [0mGet-Content -Path "H:\intent-live-2026-11-25\.intent\scenes\default.json"
+{
+  "version": 1,
+  "revision": 0,
+  "createdAt": "2026-11-25T10:37:51.688Z",
+  "updatedAt": "2026-11-25T10:37:51.690Z",
+  "screens": {},
+  "objects": {},
+  "screenOrder": [],
+  "metadata": {
+    "name": "Untitled Project",
+    "tags": []
+  }
+}
+[0m
+[0m$ [0mGet-Content -Path "H:\intent-live-2026-11-25\.intent\rules\design-principles.md"
+# design-principles.md
+
+> Canonical design principles for the Intent system â€” derived from design.md and enforced by linter.
+
+## Token System
+
+All visual values MUST use tokens. No hardcoded colors, spacing, or typography.
+
+### Color Tokens
+```
+token.color.primary              # Primary brand color
+token.color.primaryHover         # Hover state
+token.color.secondary            # Secondary actions
+token.color.background           # Page background
+token.color.surface              # Card/surface background
+token.color.text.primary         # Primary text
+token.color.text.secondary       # Secondary text
+token.color.border               # Borders
+token.color.focus                # Focus ring
+token.color.error                # Error states
+token.color.success              # Success states
+token.color.warning              # Warning states
+```
+
+### Spacing Tokens
+```
+token.spacing.xs   # 4px
+token.spacing.sm   # 8px
+token.spacing.md   # 16px
+token.spacing.lg   # 24px
+token.spacing.xl   # 32px
+token.spacing.touchTarget  # 44px (minimum touch target)
+```
+
+### Typography Tokens
+```
+token.typography.fontFamily.sans   # System UI stack
+token.typography.fontFamily.mono   # Monospace stack
+token.typography.fontSize.xs       # 12px
+token.typography.fontSize.sm       # 14px
+token.typography.fontSize.md       # 16px
+token.typography.fontSize.lg       # 20px
+token.typography.fontSize.xl       # 24px
+token.typography.fontWeight.normal # 400
+token.typography.fontWeight.medium # 500
+token.typography.fontWeight.bold   # 700
+token.typography.lineHeight.tight  # 1.25
+token.typography.lineHeight.normal # 1.5
+token.typography.lineHeight.relaxed # 1.75
+```
+
+## Component Rules
+
+### Buttons
+- Min 44Ã—44px touch target
+- `:hover`, `:focus-visible`, `:disabled` states required
+- Variants: primary, secondary, outline, ghost, destructive
+
+### Inputs
+- Min 44px height
+- `:focus-visible` with 2px focus ring
+- `:disabled` state
+
+### Images
+- `alt` text required
+- `fit`: cover | contain | fill | scale-down | none
+
+### Containers
+- Flex or Grid layout
+- `direction` required for flex
+- `gap`, `padding` use spacing tokens
+
+## Accessibility (WCAG AA)
+
+- Color contrast: 4.5:1 for text, 3:1 for UI elements
+- Focus visible on all interactive elements
+- Semantic HTML structure
+- Alt text for images
+- ARIA labels where needed
+
+## Motion
+
+- Respect `prefers-reduced-motion`
+- Default: reduced motion
+- Transitions: 150ms ease-out
+
+## Responsive
+
+- Mobile-first breakpoints
+- Fluid typography with `clamp()`
+## Anti-AI-Slop Rules (final master order 2026-11-21, section C)
+
+These rules are a floor, not a guarantee. They reduce generic AI-looking output; they CANNOT guarantee taste. A human review is still required.
+
+### Banned patterns (a failing linter fixture exists for each)
+- Lorem ipsum or placeholder copy in any shipped screen.
+- Emoji used as icons.
+- Purple-blue gradient hero.
+- Three identical feature cards.
+- Everything centered (centered hero over three equal cards is the signature anti-pattern).
+- Shadow + rounded-xl on every surface.
+- Fake logos, fake testimonials, fake statistics.
+- Vague copy: "Welcome to", "Unlock the power of", "seamless", "revolutionary".
+- Generic names: "John Doe", "Acme".
+
+### Required
+- Realistic domain content written for the actual user and task.
+- One primary action per screen.
+- A clear heading hierarchy (one h1, no skipped levels).
+- All states: loading, empty, error, success, disabled.
+- Both light and dark themes.
+- WCAG contrast (4.5:1 text, 3:1 UI), 44px minimum targets, visible focus.
+
+### Art direction written by `/prototype`
+The agent writes a concrete visual idea into scene metadata: neutral palette + ONE accent named from the project tokens and contrast-checked; a system-font plan with at most three sizes; a 4/8px spacing rhythm. The linter checks what can be checked mechanically; the rest is reviewed by a human.
+[0m
+[0m$ [0mGet-Content -Path "H:\intent-live-2026-11-25\.mcp.json"
+{
+  "mcpServers": {
+    "intent": {
+      "command": "C:\\Program Files\\nodejs\\node.exe",
+      "args": [
+        "E:\\npm-global\\node_modules\\intent-studio\\intent.cjs",
+        "mcp"
+      ]
+    }
+  }
+}
+[0m
+[0m$ [0mGet-ChildItem -Path "H:\intent-live-2026-11-25" -Recurse -Force -File | Select-Object FullName
+FullName                                                    
+--------                                                    
+H:\intent-live-2026-11-25\.mcp.json                         
+H:\intent-live-2026-11-25\AGENTS.md                         
+H:\intent-live-2026-11-25\.claude\commands\intent.md        
+H:\intent-live-2026-11-25\.claude\commands\prototype.md     
+H:\intent-live-2026-11-25\.cursor\mcp.json                  
+H:\intent-live-2026-11-25\.cursor\commands\intent.mdc       
+H:\intent-live-2026-11-25\.cursor\commands\prototype.mdc    
+H:\intent-live-2026-11-25\.intent\.gitignore                
+H:\intent-live-2026-11-25\.intent\config.json               
+H:\intent-live-2026-11-25\.intent\rules\design-principles.md
+H:\intent-live-2026-11-25\.intent\rules\intent-core.md      
+H:\intent-live-2026-11-25\.intent\rules\studio.md           
+H:\intent-live-2026-11-25\.intent\rules\tool-usage.md       
+H:\intent-live-2026-11-25\.intent\scenes\default.json       
+H:\intent-live-2026-11-25\.kilo\.gitignore                  
+H:\intent-live-2026-11-25\.kilo\commands\intent.md          
+H:\intent-live-2026-11-25\.kilo\commands\prototype.md       
+H:\intent-live-2026-11-25\.kilo\rules\intent.md
+[0m
+[0m$ [0mGet-Content -Path "H:\intent-live-2026-11-25\.kilo\commands\intent.md"
+<!-- intent:command:start -->
+# /intent â€” interview only (understand before building)
+You are running the Intent interview. Do NOT build UI, write scene patches, or export in this session.
+
+Rules:
+- ONE question at a time through the `ask_user` MCP tool. Never stack questions and never free-chat design decisions.
+- Required topics, all six: `goal`, `users`, `screens`, `flow`, `style`, `content`. A topic counts only when the USER stated evidence â€” an assumption does not count.
+- Every question carries numbered options plus `0) Don't know, you choose` and `s) Skip`.
+- There is NO hard question limit. Keep asking past the soft cap until all six required topics are covered with stated evidence AND the user picks "Exactly right" on the summary.
+- The meter is an honest estimate. The server caps it at **89** while any required topic is uncovered; 100 is reachable only from real evidence. Never quote 97% or any acceptance percentage as a result.
+- Read the current scene with `get_scene`; validate data with `validate`; open the Studio with `open_studio` only when the user asks.
+- When the user picks "Exactly right", the server saves the approved brief to `.intent/briefs/<id>.json` and marks the interview complete. Then stop and tell the user to run `/prototype`.
+<!-- intent:command:end -->
+[0m
+[0m$ [0mGet-Content -Path "H:\intent-live-2026-11-25\.kilo\rules\intent.md"
+<!-- intent:setup:start -->
+## Intent
+For design or UI work in this project, use the Intent MCP tools (one question at a time with ask_user; create_object to build the scene, apply_patch to modify existing objects only, get_feedback for sent feedback; validate before claiming success â€” it must return lint pass with zero violations). Agents without slash commands can say `intent:` to start the interview or `prototype:` to open the Studio and edit visually. Never hand-write UI outside these tools.
+<!-- intent:setup:end -->
+[0m
+[0m✗ [0mintent/get_scene {"sceneId":"default"} failed
+[91m[1mError: [0mModel tried to call unavailable tool 'intent/get_scene'. Available tools: agent_manager_models, background_process, bash, board_post, board_read, cancel_wakeup, cron_create, cron_delete, cron_list, edit, execute, generate_image, glob, goal, goal_report, grep, kilo_local_recall, link_pr, read, schedule_wakeup, semantic_search, skill, task, todowrite, webfetch, websearch, write.
+[0m✗ [0mintent/ask_user {"kind":"start","meter":"{\"percent\": 0.0, \"estimatedTotal\": 8.0, \"topics\": {}}","prompt":"I'll be interviewing you to build a design brief for your booking app. You've already shared a lot of detail. Let me confirm the starting point.","questionId":"start-1","requiredTopics":"[\"goal\", \"users\", \"screens\", \"flow\", \"style\", \"content\"]","topic":"goal"} failed
+[91m[1mError: [0mModel tried to call unavailable tool 'intent/ask_user'. Available tools: agent_manager_models, background_process, bash, board_post, board_read, cancel_wakeup, cron_create, cron_delete, cron_list, edit, execute, generate_image, glob, goal, goal_report, grep, kilo_local_recall, link_pr, read, schedule_wakeup, semantic_search, skill, task, todowrite, webfetch, websearch, write.
+[0m
+[0m$ [0m& "C:\Program Files\nodejs\node.exe" "E:\npm-global\node_modules\intent-studio\intent.cjs" --help 2>&1 | Select-Object -First 50
+Usage: intent [options] [command]
+
+Intent — browser-first SPA monorepo for closing the intent gap
+
+Options:
+  -V, --version      output the version number
+  -p, --path <path>  Project root path (default: "H:\\intent-live-2026-11-25")
+  -h, --help         display help for command
+
+Commands:
+  init [options]     Initialize a new Intent project in the current directory
+  setup [options]    Register Intent with installed coding agents (MCP + slash
+                     commands + rules)
+  mcp                Start the MCP server on stdio (intended to be launched by
+                     an agent)
+  scan               Scan the project's design sources (tailwind, tokens, CSS,
+                     shadcn) into .intent/design-profile.json
+  doctor             Run diagnostics on the Intent project
+  export [options]   Export a scene to HTML or a React source folder
+  studio [options]   Start the local Prototype Studio server (writes
+                     .intent/runtime.json)
+  help [command]     display help for command
+[0m
+[0m$ [0mGet-Content -Path "H:\intent-live-2026-11-25\.cursor\mcp.json"
+{
+  "mcpServers": {
+    "intent": {
+      "type": "stdio",
+      "command": "C:\\Program Files\\nodejs\\node.exe",
+      "args": [
+        "E:\\npm-global\\node_modules\\intent-studio\\intent.cjs",
+        "mcp"
+      ]
+    }
+  }
+}
+[0m
+[0m$ [0mGet-Content -Path "C:\Users\AFZAAL KHAN\.config\kilo\kilo.json" -ErrorAction SilentlyContinue; Get-Content -Path "H:\intent-live-2026-11-25\kilo.json" -ErrorAction SilentlyContinue
+(no output)
+[0m
+[0m$ [0mGet-ChildItem -Path "C:\Users\AFZAAL KHAN\.config\kilo" -Recurse -Force -File | Select-Object FullName
+...output truncated...
+
+Full output saved to: C:\Users\AFZAAL KHAN\.local\share\kilo\tool-output\tool_2140089ed001mECLp6FRJo3n9o
+
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\src\v4\core\schemas.ts                                   
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\src\v4\core\standard-schema.ts                           
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\src\v4\core\to-json-schema.ts                            
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\src\v4\core\util.ts                                      
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\src\v4\core\versions.ts                                  
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\src\v4\core\zsf.ts                                       
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\src\v4\core\tests\extend.test.ts                         
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\src\v4\core\tests\index.test.ts                          
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\src\v4\core\tests\locales\be.test.ts                     
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\src\v4\core\tests\locales\en.test.ts                     
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\src\v4\core\tests\locales\es.test.ts                     
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\src\v4\core\tests\locales\ru.test.ts                     
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\src\v4\core\tests\locales\tr.test.ts                     
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\src\v4\locales\ar.ts                                     
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\src\v4\locales\az.ts                                     
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\src\v4\locales\be.ts                                     
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\src\v4\locales\bg.ts                                     
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\src\v4\locales\ca.ts                                     
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\src\v4\locales\cs.ts                                     
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\src\v4\locales\da.ts                                     
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\src\v4\locales\de.ts                                     
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\src\v4\locales\en.ts                                     
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\src\v4\locales\eo.ts                                     
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\src\v4\locales\es.ts                                     
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\src\v4\locales\fa.ts                                     
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\src\v4\locales\fi.ts                                     
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\src\v4\locales\fr-CA.ts                                  
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\src\v4\locales\fr.ts                                     
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\src\v4\locales\he.ts                                     
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\src\v4\locales\hu.ts                                     
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\src\v4\locales\id.ts                                     
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\src\v4\locales\index.ts                                  
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\src\v4\locales\is.ts                                     
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\src\v4\locales\it.ts                                     
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\src\v4\locales\ja.ts                                     
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\src\v4\locales\ka.ts                                     
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\src\v4\locales\kh.ts                                     
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\src\v4\locales\km.ts                                     
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\src\v4\locales\ko.ts                                     
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\src\v4\locales\lt.ts                                     
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\src\v4\locales\mk.ts                                     
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\src\v4\locales\ms.ts                                     
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\src\v4\locales\nl.ts                                     
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\src\v4\locales\no.ts                                     
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\src\v4\locales\ota.ts                                    
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\src\v4\locales\pl.ts                                     
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\src\v4\locales\ps.ts                                     
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\src\v4\locales\pt.ts                                     
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\src\v4\locales\ru.ts                                     
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\src\v4\locales\sl.ts                                     
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\src\v4\locales\sv.ts                                     
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\src\v4\locales\ta.ts                                     
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\src\v4\locales\th.ts                                     
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\src\v4\locales\tr.ts                                     
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\src\v4\locales\ua.ts                                     
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\src\v4\locales\uk.ts                                     
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\src\v4\locales\ur.ts                                     
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\src\v4\locales\vi.ts                                     
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\src\v4\locales\yo.ts                                     
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\src\v4\locales\zh-CN.ts                                  
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\src\v4\locales\zh-TW.ts                                  
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\src\v4\mini\checks.ts                                    
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\src\v4\mini\coerce.ts                                    
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\src\v4\mini\external.ts                                  
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\src\v4\mini\index.ts                                     
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\src\v4\mini\iso.ts                                       
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\src\v4\mini\parse.ts                                     
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\src\v4\mini\schemas.ts                                   
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\src\v4\mini\tests\assignability.test.ts                  
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\src\v4\mini\tests\brand.test.ts                          
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\src\v4\mini\tests\checks.test.ts                         
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\src\v4\mini\tests\codec.test.ts                          
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\src\v4\mini\tests\computed.test.ts                       
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\src\v4\mini\tests\error.test.ts                          
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\src\v4\mini\tests\functions.test.ts                      
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\src\v4\mini\tests\index.test.ts                          
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\src\v4\mini\tests\number.test.ts                         
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\src\v4\mini\tests\object.test.ts                         
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\src\v4\mini\tests\prototypes.test.ts                     
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\src\v4\mini\tests\recursive-types.test.ts                
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\src\v4\mini\tests\string.test.ts                         
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\src\v4-mini\index.ts                                     
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v3\errors.cjs                                            
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v3\errors.d.cts                                          
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v3\errors.d.ts                                           
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v3\errors.js                                             
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v3\external.cjs                                          
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v3\external.d.cts                                        
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v3\external.d.ts                                         
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v3\external.js                                           
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v3\index.cjs                                             
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v3\index.d.cts                                           
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v3\index.d.ts                                            
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v3\index.js                                              
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v3\package.json                                          
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v3\standard-schema.cjs                                   
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v3\standard-schema.d.cts                                 
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v3\standard-schema.d.ts                                  
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v3\standard-schema.js                                    
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v3\types.cjs                                             
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v3\types.d.cts                                           
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v3\types.d.ts                                            
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v3\types.js                                              
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v3\ZodError.cjs                                          
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v3\ZodError.d.cts                                        
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v3\ZodError.d.ts                                         
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v3\ZodError.js                                           
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v3\helpers\enumUtil.cjs                                  
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v3\helpers\enumUtil.d.cts                                
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v3\helpers\enumUtil.d.ts                                 
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v3\helpers\enumUtil.js                                   
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v3\helpers\errorUtil.cjs                                 
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v3\helpers\errorUtil.d.cts                               
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v3\helpers\errorUtil.d.ts                                
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v3\helpers\errorUtil.js                                  
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v3\helpers\parseUtil.cjs                                 
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v3\helpers\parseUtil.d.cts                               
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v3\helpers\parseUtil.d.ts                                
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v3\helpers\parseUtil.js                                  
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v3\helpers\partialUtil.cjs                               
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v3\helpers\partialUtil.d.cts                             
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v3\helpers\partialUtil.d.ts                              
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v3\helpers\partialUtil.js                                
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v3\helpers\typeAliases.cjs                               
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v3\helpers\typeAliases.d.cts                             
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v3\helpers\typeAliases.d.ts                              
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v3\helpers\typeAliases.js                                
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v3\helpers\util.cjs                                      
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v3\helpers\util.d.cts                                    
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v3\helpers\util.d.ts                                     
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v3\helpers\util.js                                       
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v3\locales\en.cjs                                        
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v3\locales\en.d.cts                                      
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v3\locales\en.d.ts                                       
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v3\locales\en.js                                         
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\index.cjs                                             
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\index.d.cts                                           
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\index.d.ts                                            
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\index.js                                              
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\package.json                                          
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\classic\checks.cjs                                    
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\classic\checks.d.cts                                  
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\classic\checks.d.ts                                   
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\classic\checks.js                                     
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\classic\coerce.cjs                                    
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\classic\coerce.d.cts                                  
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\classic\coerce.d.ts                                   
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\classic\coerce.js                                     
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\classic\compat.cjs                                    
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\classic\compat.d.cts                                  
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\classic\compat.d.ts                                   
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\classic\compat.js                                     
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\classic\errors.cjs                                    
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\classic\errors.d.cts                                  
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\classic\errors.d.ts                                   
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\classic\errors.js                                     
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\classic\external.cjs                                  
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\classic\external.d.cts                                
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\classic\external.d.ts                                 
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\classic\external.js                                   
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\classic\index.cjs                                     
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\classic\index.d.cts                                   
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\classic\index.d.ts                                    
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\classic\index.js                                      
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\classic\iso.cjs                                       
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\classic\iso.d.cts                                     
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\classic\iso.d.ts                                      
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\classic\iso.js                                        
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\classic\package.json                                  
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\classic\parse.cjs                                     
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\classic\parse.d.cts                                   
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\classic\parse.d.ts                                    
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\classic\parse.js                                      
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\classic\schemas.cjs                                   
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\classic\schemas.d.cts                                 
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\classic\schemas.d.ts                                  
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\classic\schemas.js                                    
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\core\api.cjs                                          
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\core\api.d.cts                                        
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\core\api.d.ts                                         
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\core\api.js                                           
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\core\checks.cjs                                       
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\core\checks.d.cts                                     
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\core\checks.d.ts                                      
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\core\checks.js                                        
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\core\core.cjs                                         
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\core\core.d.cts                                       
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\core\core.d.ts                                        
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\core\core.js                                          
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\core\doc.cjs                                          
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\core\doc.d.cts                                        
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\core\doc.d.ts                                         
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\core\doc.js                                           
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\core\errors.cjs                                       
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\core\errors.d.cts                                     
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\core\errors.d.ts                                      
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\core\errors.js                                        
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\core\index.cjs                                        
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\core\index.d.cts                                      
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\core\index.d.ts                                       
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\core\index.js                                         
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\core\json-schema.cjs                                  
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\core\json-schema.d.cts                                
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\core\json-schema.d.ts                                 
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\core\json-schema.js                                   
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\core\package.json                                     
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\core\parse.cjs                                        
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\core\parse.d.cts                                      
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\core\parse.d.ts                                       
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\core\parse.js                                         
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\core\regexes.cjs                                      
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\core\regexes.d.cts                                    
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\core\regexes.d.ts                                     
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\core\regexes.js                                       
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\core\registries.cjs                                   
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\core\registries.d.cts                                 
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\core\registries.d.ts                                  
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\core\registries.js                                    
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\core\schemas.cjs                                      
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\core\schemas.d.cts                                    
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\core\schemas.d.ts                                     
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\core\schemas.js                                       
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\core\standard-schema.cjs                              
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\core\standard-schema.d.cts                            
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\core\standard-schema.d.ts                             
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\core\standard-schema.js                               
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\core\to-json-schema.cjs                               
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\core\to-json-schema.d.cts                             
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\core\to-json-schema.d.ts                              
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\core\to-json-schema.js                                
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\core\util.cjs                                         
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\core\util.d.cts                                       
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\core\util.d.ts                                        
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\core\util.js                                          
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\core\versions.cjs                                     
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\core\versions.d.cts                                   
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\core\versions.d.ts                                    
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\core\versions.js                                      
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\ar.cjs                                        
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\ar.d.cts                                      
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\ar.d.ts                                       
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\ar.js                                         
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\az.cjs                                        
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\az.d.cts                                      
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\az.d.ts                                       
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\az.js                                         
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\be.cjs                                        
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\be.d.cts                                      
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\be.d.ts                                       
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\be.js                                         
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\bg.cjs                                        
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\bg.d.cts                                      
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\bg.d.ts                                       
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\bg.js                                         
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\ca.cjs                                        
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\ca.d.cts                                      
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\ca.d.ts                                       
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\ca.js                                         
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\cs.cjs                                        
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\cs.d.cts                                      
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\cs.d.ts                                       
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\cs.js                                         
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\da.cjs                                        
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\da.d.cts                                      
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\da.d.ts                                       
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\da.js                                         
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\de.cjs                                        
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\de.d.cts                                      
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\de.d.ts                                       
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\de.js                                         
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\en.cjs                                        
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\en.d.cts                                      
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\en.d.ts                                       
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\en.js                                         
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\eo.cjs                                        
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\eo.d.cts                                      
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\eo.d.ts                                       
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\eo.js                                         
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\es.cjs                                        
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\es.d.cts                                      
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\es.d.ts                                       
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\es.js                                         
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\fa.cjs                                        
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\fa.d.cts                                      
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\fa.d.ts                                       
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\fa.js                                         
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\fi.cjs                                        
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\fi.d.cts                                      
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\fi.d.ts                                       
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\fi.js                                         
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\fr-CA.cjs                                     
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\fr-CA.d.cts                                   
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\fr-CA.d.ts                                    
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\fr-CA.js                                      
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\fr.cjs                                        
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\fr.d.cts                                      
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\fr.d.ts                                       
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\fr.js                                         
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\he.cjs                                        
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\he.d.cts                                      
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\he.d.ts                                       
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\he.js                                         
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\hu.cjs                                        
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\hu.d.cts                                      
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\hu.d.ts                                       
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\hu.js                                         
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\id.cjs                                        
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\id.d.cts                                      
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\id.d.ts                                       
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\id.js                                         
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\index.cjs                                     
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\index.d.cts                                   
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\index.d.ts                                    
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\index.js                                      
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\is.cjs                                        
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\is.d.cts                                      
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\is.d.ts                                       
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\is.js                                         
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\it.cjs                                        
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\it.d.cts                                      
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\it.d.ts                                       
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\it.js                                         
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\ja.cjs                                        
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\ja.d.cts                                      
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\ja.d.ts                                       
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\ja.js                                         
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\ka.cjs                                        
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\ka.d.cts                                      
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\ka.d.ts                                       
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\ka.js                                         
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\kh.cjs                                        
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\kh.d.cts                                      
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\kh.d.ts                                       
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\kh.js                                         
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\km.cjs                                        
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\km.d.cts                                      
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\km.d.ts                                       
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\km.js                                         
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\ko.cjs                                        
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\ko.d.cts                                      
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\ko.d.ts                                       
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\ko.js                                         
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\lt.cjs                                        
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\lt.d.cts                                      
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\lt.d.ts                                       
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\lt.js                                         
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\mk.cjs                                        
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\mk.d.cts                                      
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\mk.d.ts                                       
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\mk.js                                         
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\ms.cjs                                        
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\ms.d.cts                                      
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\ms.d.ts                                       
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\ms.js                                         
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\nl.cjs                                        
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\nl.d.cts                                      
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\nl.d.ts                                       
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\nl.js                                         
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\no.cjs                                        
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\no.d.cts                                      
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\no.d.ts                                       
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\no.js                                         
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\ota.cjs                                       
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\ota.d.cts                                     
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\ota.d.ts                                      
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\ota.js                                        
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\package.json                                  
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\pl.cjs                                        
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\pl.d.cts                                      
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\pl.d.ts                                       
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\pl.js                                         
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\ps.cjs                                        
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\ps.d.cts                                      
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\ps.d.ts                                       
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\ps.js                                         
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\pt.cjs                                        
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\pt.d.cts                                      
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\pt.d.ts                                       
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\pt.js                                         
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\ru.cjs                                        
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\ru.d.cts                                      
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\ru.d.ts                                       
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\ru.js                                         
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\sl.cjs                                        
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\sl.d.cts                                      
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\sl.d.ts                                       
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\sl.js                                         
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\sv.cjs                                        
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\sv.d.cts                                      
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\sv.d.ts                                       
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\sv.js                                         
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\ta.cjs                                        
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\ta.d.cts                                      
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\ta.d.ts                                       
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\ta.js                                         
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\th.cjs                                        
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\th.d.cts                                      
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\th.d.ts                                       
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\th.js                                         
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\tr.cjs                                        
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\tr.d.cts                                      
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\tr.d.ts                                       
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\tr.js                                         
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\ua.cjs                                        
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\ua.d.cts                                      
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\ua.d.ts                                       
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\ua.js                                         
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\uk.cjs                                        
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\uk.d.cts                                      
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\uk.d.ts                                       
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\uk.js                                         
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\ur.cjs                                        
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\ur.d.cts                                      
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\ur.d.ts                                       
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\ur.js                                         
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\vi.cjs                                        
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\vi.d.cts                                      
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\vi.d.ts                                       
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\vi.js                                         
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\yo.cjs                                        
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\yo.d.cts                                      
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\yo.d.ts                                       
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\yo.js                                         
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\zh-CN.cjs                                     
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\zh-CN.d.cts                                   
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\zh-CN.d.ts                                    
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\zh-CN.js                                      
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\zh-TW.cjs                                     
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\zh-TW.d.cts                                   
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\zh-TW.d.ts                                    
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\locales\zh-TW.js                                      
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\mini\checks.cjs                                       
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\mini\checks.d.cts                                     
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\mini\checks.d.ts                                      
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\mini\checks.js                                        
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\mini\coerce.cjs                                       
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\mini\coerce.d.cts                                     
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\mini\coerce.d.ts                                      
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\mini\coerce.js                                        
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\mini\external.cjs                                     
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\mini\external.d.cts                                   
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\mini\external.d.ts                                    
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\mini\external.js                                      
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\mini\index.cjs                                        
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\mini\index.d.cts                                      
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\mini\index.d.ts                                       
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\mini\index.js                                         
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\mini\iso.cjs                                          
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\mini\iso.d.cts                                        
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\mini\iso.d.ts                                         
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\mini\iso.js                                           
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\mini\package.json                                     
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\mini\parse.cjs                                        
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\mini\parse.d.cts                                      
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\mini\parse.d.ts                                       
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\mini\parse.js                                         
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\mini\schemas.cjs                                      
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\mini\schemas.d.cts                                    
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\mini\schemas.d.ts                                     
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4\mini\schemas.js                                       
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4-mini\index.cjs                                        
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4-mini\index.d.cts                                      
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4-mini\index.d.ts                                       
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4-mini\index.js                                         
+C:\Users\AFZAAL KHAN\.config\kilo\node_modules\zod\v4-mini\package.json
+[0m
+[0m$ [0mGet-ChildItem -Path "C:\Users\AFZAAL KHAN\.config\kilo" -Force | Select-Object Name; Get-ChildItem -Path "H:\intent-live-2026-11-25\.kilo" -Force | Select-Object Name
+Name                     
+----                     
+agents                   
+commands                 
+node_modules             
+.bash-permission-migrated
+.gitignore               
+AGENTS.md                
+bun.lock                 
+kilo.jsonc               
+package-lock.json        
+package.json             
+commands                 
+rules                    
+.gitignore
+[0m
+[0m$ [0mGet-Content -Path "C:\Users\AFZAAL KHAN\.config\kilo\kilo.jsonc"
+{
+  "$schema": "https://app.kilo.ai/config.json",
+  "permission": {
+    "bash": {
+      "node *": "allow",
+      "node --version": "allow",
+      "npx *": "allow",
+      "npx eslint . --ext .js,.ts,.jsx,.tsx --max-warnings 100 2>&1": "allow",
+      "cat *": "allow",
+      "cat -n src/components/BeforeAfterViewer.tsx": "allow",
+      "sed *": "allow",
+      "sed -n '95,145p'": "allow",
+      "npm *": "allow",
+      "npm --version *": "allow",
+      "dir *": "allow",
+      "dir prisma\\*.db": "allow",
+      "netstat *": "allow",
+      "netstat -ano": "allow",
+      "findstr *": "allow",
+      "findstr :3000": "allow",
+      "start *": "allow",
+      "start /b npm run dev": "allow",
+      "curl *": "allow",
+      "curl -s http://localhost:3000/api/health": "allow",
+      "cmd *": "allow",
+      "echo *": "allow",
+      "powershell *": "allow",
+      "python --version *": "allow",
+      "python -c *": "allow",
+      "Get-ChildItem *": "allow",
+      "Measure-Object *": "allow",
+      "Select-Object *": "allow",
+      "Test-Path *": "allow",
+      "Get-Command *": "allow",
+      "\"C:\\Program Files\\Git\\bin\\bash.exe\" *": "allow",
+      "New-Item *": "allow",
+      "Out-Null *": "allow",
+      "Set-Content *": "allow",
+      "python \"C:\\for freebuff proj\\runner\\_work\\survey.py\" *": "allow",
+      "ForEach-Object *": "allow",
+      "python \"C:\\for freebuff proj\\runner\\_work\\survey_run.py\" *": "allow",
+      "$wt *": "allow",
+      "python \"C:\\for freebuff proj\\runner\\_work\\analyze1.py\" *": "allow",
+      "Get-Process *": "allow",
+      "Start-Process *": "allow",
+      "Start-Sleep *": "allow",
+      "python \"C:\\for freebuff proj\\runner\\_work\\extract_readme.py\" *": "allow"
+    },
+    "external_directory": {
+      "C:\\for freebuff proj\\*": "allow",
+      "E:\\FreeBuff-Real-Repos\\*": "allow",
+      "C:\\*": "allow",
+      "E:\\*": "allow"
+    },
+    "*": {
+      "*": "allow"
+    }
+  },
+  "privacy_mode": true,
+  "indexing": {
+    "enabled": true
+  },
+  "experimental": {
+    "batch_tool": true,
+    "image_generation": true,
+    "native_notebook_tools": true,
+    "continue_loop_on_deny": true,
+    "code_mode": true
+  },
+  "web_search": true,
+  "mcp": {
+    "intent": {
+      "type": "local",
+      "command": [
+        "node",
+        "E:\\npm-global\\node_modules\\intent-studio\\intent.cjs",
+        "mcp"
+      ]
+    },
+    "playwright": {
+      "type": "local",
+      "command": [
+        "npx",
+        "-y",
+        "@playwright/mcp@0.0.38"
+      ]
+    }
+  }
+}
+[0m
+[0m⚙ [0mexecute execute
+[0m⚙ [0mexecute execute
+[0m⚙ [0mexecute execute
+The interview has started. Here's the first question:
+
+**Question 1 of about 8 | Understanding: ~0% (estimate) | Round: goal**
+
+I'll interview you to build a design brief for your booking app. You've already shared a lot of detail up front. Let's confirm the starting point.
+
+  1) Yes — build a booking app for my hair salon's returning clients
+  2) I want to adjust some of what I said
+  3) Start over with a different project
+  0) Don't know, you choose
+  s) Skip
+
+Reply with a number, or describe it in your own words.

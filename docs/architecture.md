@@ -229,7 +229,9 @@ The MCP server is a thin adapter over `core`. It contains no business logic. All
 | `ask_user` | `question` (text, options, topic, whyAsked), `meter` (the agent's estimate and per-topic status), `previousAnswer?` (the user's chat reply to the previous question) | `questionId`, `renderedText` (plain-text card), `studioUrl?` if the Studio is open | Updates `interview/state.json`. If the Studio is open, shows the card there |
 | `get_scene` | `objectIds?`, `depth?`, `includeLocks?` | Scene or the requested subtree, `revision`, lock flags | None |
 | `get_feedback` | `since?`, `objectId?` | `sent` patches with feedback, annotations (paths, optional PNG reference), and Studio-side interview answers | None |
-| `apply_patch` | `patchId?`, `objectId`, `baseRevision`, `ops[]` | `applied` with new revision, or `rejected` with lint and schema errors, or `conflict` | Writes `scene.json`, updates the patch file |
+| `apply_patch` | `patch` (patchId, objectId, baseRevision, op/path/value) | `applied` with new revision, or `rejected` with lint and schema errors, or `conflict` | Writes `scene.json`, updates the patch file |
+| `create_object` | `type`, `parentId?`, `props?`, `style?`, `meta?`, `id?`, `index?` | `success`, `objectId`, `revision` | Persists a new screen/object after schema validation |
+| `delete_object` | `objectId`, `baseRevision` | `success`, `revision` | Removes the object (and its subtree) from the scene |
 | `validate` | `scene` or `ops[]` (dry run) | Violations with `ruleId`, `objectId`, `fixHint`, suggested values | None |
 | `open_studio` | `userRequested: true` | URL (with token), whether a server was started | Starts the Studio server if not running |
 
@@ -238,7 +240,7 @@ Interview flow without a UI (works in every agent):
 2. The user replies in chat. The agent includes that reply as `previousAnswer` in the next `ask_user` call, which updates the interview state and meter.
 3. If the Studio's Interview tab is open, the user can answer there instead. The answer appears in the next `get_feedback` result.
 
-This keeps the tool count at six (PRD FR-S1) but gives `ask_user` and `get_feedback` slightly wider meaning. See section 20, item C2.
+PRD FR-S1 originally fixed the count at six. On 2026-11-25 the surface became eight: `apply_patch` is object-scoped and cannot create an object (`E_NOT_FOUND`), so `create_object` and `delete_object` were added and `ask_user`/`get_feedback` keep their wider meaning. See section 20, item C2.
 
 Honest limits to verify before building:
 - Newer MCP versions have features such as elicitation (server asks the user) and resource notifications. Not every agent supports them, so the design must work without them. Verify the current MCP specification and each Tier 1 agent's support, and record the version and date in docs/.
@@ -387,7 +389,7 @@ These need your decision or a dated change-log entry in the affected earlier doc
 | ID | Conflict or amendment | Proposed resolution |
 |----|----------------------|---------------------|
 | C1 | PRD section 2 lists packages: schema, engine, studio, mcp-server, linter, scanner, skills. This doc adds `core`, `adapters-node`, `server`, `cli` | Amend the PRD stack list. Reason: shared write logic must live in one place, and the Studio needs a Node server |
-| C2 | PRD FR-S1 fixes six MCP tools. Interview answers and Studio-side answers need a path | Keep eight tools. `ask_user` accepts `previousAnswer`. `get_feedback` also returns Studio-side interview answers. If real use shows this is awkward, add a seventh tool in v0.2 through a change-log entry |
+| C2 | PRD FR-S1 fixes six MCP tools. Interview answers and Studio-side answers need a path | Keep eight tools. `ask_user` accepts `previousAnswer`. `get_feedback` also returns Studio-side interview answers. 2026-11-25: `create_object` and `delete_object` were added because `apply_patch` cannot create an object; the count is now eight |
 | C3 | PRD FR-A8 says learned preferences go to `memory.md`. In this design `memory.md` is the build-time memory doc, and runtime learning lives in `.intent/profile.json` | Amend FR-A8 to say `.intent/profile.json`. Keep `docs/memory.md` for the development process |
 | C4 | PRD D2 names the lock list `.intent/locks`. This doc uses `.intent/locks.json` | Rename in the PRD (same meaning, clearer file type) |
 | C5 | PRD D2 says one global revision number. This doc adds per-object `rev` and object-level conflict checks | Refinement, not a contradiction. Record it in the PRD decisions log. It avoids false conflicts when different objects are edited at the same time |
