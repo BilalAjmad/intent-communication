@@ -4,10 +4,10 @@ import {
   getMCPTool,
   MCP_TOOL_DESCRIPTORS,
 } from "@intent/mcp-server";
+import { CLI_VERSION } from "./version.js";
 
 const PROTOCOL_VERSION = "2024-11-05";
 const SERVER_NAME = "intent";
-const SERVER_VERSION = "0.1.0";
 
 // trd 10.1 envelope: every tool response is
 //   { ok: true, data: T, warnings? } | { ok: false, error: { code, message, details?, hint? } }
@@ -104,7 +104,7 @@ export async function runMcpStdio(projectRoot: string): Promise<void> {
           reply(replyId, {
             protocolVersion: PROTOCOL_VERSION,
             capabilities: { tools: {} },
-            serverInfo: { name: SERVER_NAME, version: SERVER_VERSION },
+            serverInfo: { name: SERVER_NAME, version: CLI_VERSION },
           });
           return;
         case "ping":

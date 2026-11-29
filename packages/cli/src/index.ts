@@ -18,6 +18,7 @@ import { writeSlashCommandFiles, slashCommandFiles } from "./slash-commands.js";
 import { scanProject } from "./scan.js";
 import { registerSetupCommand } from "./setup-command.js";
 import { runMcpStdio } from "./mcp.js";
+import { CLI_VERSION } from "./version.js";
 
 interface CLIContext {
   projectRoot: string;
@@ -398,7 +399,7 @@ export function createCLI(): Command {
   program
     .name("intent")
     .description("Intent — browser-first SPA monorepo for closing the intent gap")
-    .version("0.9.0-rc.3")
+    .version(CLI_VERSION)
     .option("-p, --path <path>", "Project root path", process.cwd());
 
   program
