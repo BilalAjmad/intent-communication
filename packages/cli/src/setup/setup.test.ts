@@ -184,5 +184,7 @@ describe("universal setup — merge, idempotence, dry-run, uninstall", () => {
       child.stdin.write(JSON.stringify({ jsonrpc: "2.0", id: 2, method: "tools/list", params: {} }) + "\n");
     }).finally(() => child.kill());
     expect(tools.slice().sort()).toEqual(["apply_patch", "ask_user", "create_object", "delete_object", "get_feedback", "get_scene", "open_studio", "validate"]);
-  });
+    // The test's own tools/list deadline is 15s; the 5s default killed it first
+    // (tests/smoke/2026-11-25/cli-test-rerun.log). Assertions are unchanged.
+  }, 30000);
 });

@@ -292,21 +292,30 @@ export const openStudioTool: MCPTool = {
       const appendDiagnostic = (text: string): void => {
         childDiagnostic = redact((childDiagnostic + text).slice(-2000));
       };
+      const startContext = `platform=${process.platform}; entry=${entry}; cwd=${projectRoot}`;
       const child = spawn(process.execPath, [entry, "studio", "--no-open"], {
         cwd: projectRoot,
         env: { ...process.env, INTENT_PROJECT_ROOT: projectRoot, ...(spaDir ? { INTENT_SPA_DIR: spaDir } : {}) },
         detached: true,
         stdio: ["ignore", "pipe", "pipe"],
       });
-      // Stdout carries the session URL; drain it without storing it. Stderr is
-      // bounded and token-redacted so a failed CI start is diagnosable.
-      child.stdout?.on("data", () => {});
+      // Both streams are bounded and token-redacted so a failed CI start is
+      // diagnosable. The URL token is never stored or printed.
+      child.stdout?.on("data", (chunk: Buffer) => appendDiagnostic(chunk.toString()));
       child.stderr?.on("data", (chunk: Buffer) => appendDiagnostic(chunk.toString()));
       child.once("error", (err) => appendDiagnostic(` spawn error: ${err.message}`));
       child.once("exit", (code, signal) => appendDiagnostic(` exit code=${code ?? "unknown"} signal=${signal ?? "none"}`));
+      // unref() on the child does not unref its stdio sockets; without this the
+      // parent Vitest/MCP process stays alive for as long as the detached server.
+      for (const stream of [child.stdout, child.stderr]) {
+        (stream as { unref?: () => void } | null)?.unref?.();
+      }
       child.unref();
 
-      const deadline = Date.now() + 15000;
+      // A cold workspace install can take >23s just to resolve @intent/server
+      // (see tests/smoke/2026-11-25/studio-cold-import-diag.log). The old 15s
+      // deadline abandoned a child that was still starting and left it orphaned.
+      const deadline = Date.now() + 60_000;
       while (Date.now() < deadline) {
         if (existsSync(runtimePath)) {
           try {
@@ -317,7 +326,9 @@ export const openStudioTool: MCPTool = {
         await new Promise((res) => setTimeout(res, 300));
       }
       if (!runtime?.port || !(await probe(runtime.port))) {
+        child.kill();
         const detail = [
+          startContext,
           `runtimeFile=${existsSync(runtimePath) ? "present" : "absent"}`,
           `port=${runtime?.port ?? "none"}`,
           `child=${childDiagnostic.trim() || "no-output"}`,

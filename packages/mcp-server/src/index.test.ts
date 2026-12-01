@@ -138,7 +138,9 @@ describe("MCP Server", () => {
       const result = await handleMCPRequest("open_studio", { sceneId, userRequested: true }, context);
       expect(result.url).toMatch(/^http:\/\/127\.0\.0\.1:\d+\/#t=.+$/);
       expect(result.sessionId).toBeDefined();
-    }, 30000);
+      // A cold workspace install needs >23s to resolve @intent/server; the
+      // assertions are unchanged, only the wall-clock allowance is explicit.
+    }, 120000);
   });
 
   describe("getFeedbackTool", () => {

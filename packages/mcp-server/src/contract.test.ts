@@ -117,7 +117,9 @@ describe("AC-M1-03: six-tool contract matrix", () => {
     )) as Record<string, unknown>;
     expect(result.success).toBe(true);
     expect(result.revision).toBe(2);
-  });
+    // File-lock release under AV/indexer load exceeded the 5s default once
+    // (tests/smoke/2026-11-25/fix-tests.log); assertions are unchanged.
+  }, 30000);
 
   it("apply_patch — missing scene surfaces E_NOT_FOUND", async () => {
     const emptyRoot = resolve(os.tmpdir(), `.test-mcp-contract-empty2-${Date.now()}`);
@@ -200,7 +202,8 @@ describe("AC-M1-03: six-tool contract matrix", () => {
     )) as Record<string, unknown>;
     expect(result.url).toMatch(/^http:\/\/127\.0\.0\.1:\d+\/#t=.+$/);
     expect(typeof result.sessionId).toBe("string");
-  }, 30000);
+    // Cold module resolution can exceed 15s; assertions are unchanged.
+  }, 120000);
 
   // 6. validate
   it("validate — valid scene data returns { valid: true }", async () => {
