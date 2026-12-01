@@ -36,7 +36,8 @@ jobs:
       - run: pnpm --filter @intent/server build
       - run: pnpm --filter @intent/cli build
       - run: pnpm -r typecheck
-      - run: pnpm -r test
+      # Match pnpm verify: avoid package-level CPU contention in performance tripwires.
+      - run: pnpm -r test --workspace-concurrency=1
       # Cross-OS proof of the real /prototype path over MCP stdio (no browser).
       - run: node tests/e2e/prototype-flow.mjs
 
