@@ -6,12 +6,12 @@ operator's own stated answers), **scripted** (a real CLI/MCP/Playwright process,
 no agent), or **Not run**. No cell below comes from a human `/intent` →
 `/prototype` session.
 
-- **Dates of evidence:** 2026-11-25 (agent-driven Kilo Code 7.8.31) and 2026-11-29 (scripted rc.4 verification plus agent-driven AEGIS GUI).
+- **Dates of evidence:** 2026-11-25 (agent-driven Kilo Code 7.8.31), 2026-11-29 (scripted rc.4 verification plus agent-driven AEGIS GUI), and 2026-12-01 (final `cb60f28` verification and CI).
 - **Agent name and exact version:** Kilo Code 7.8.31 (agent-driven, headless); Claude Code 2.1.304 installed, no live session driven.
 - **OS:** Windows 11 (win32).
-- **intent-studio version:** 0.9.0-rc.4 (`dist-install/intent-studio-0.9.0-rc.4.tgz`, shasum `239a9f504b1d6b9b98094bd060d0e38548d1a01b`).
+- **intent-studio version:** release tag `v0.9.0-rc.5` (source/tag release; no new tarball). Last installed-artifact evidence remains 0.9.0-rc.4 (`dist-install/intent-studio-0.9.0-rc.4.tgz`, shasum `239a9f504b1d6b9b98094bd060d0e38548d1a01b`).
 - **Run by:** agent (scripted persona / driver), never a human.
-- **Target:** the 2026-11-29 rc.4 tree on `work/m1-rc` (`pnpm verify` 13/13 PASS).
+- **Target:** the final `cb60f28` code fix with rc.5 release metadata on top (`pnpm verify` 13/13 PASS).
 
 One result per line. Result words: **Pass**, **Pass with notes**, **Fail**, **Not run**.
 A Fail on rows 3, 4, 9, 11, 12 or 13 blocks the gate or changes the README support
@@ -49,6 +49,9 @@ claim for that agent. Rows still open are listed in `RC.md` → "Known limits �
 - `tests/smoke/2026-11-25/visual-diff-after-install.log` — Playwright visual diff **6 passed**.
 - `VERIFY-REPORT.md` — generated report (gitignored), 13/13.
 - `tests/smoke/2026-11-25/aegis-main-final-verify.log` — post-merge `pnpm verify` rerun, **13/13 PASS**, 746/746 unit+integration, prototype E2E 14/14.
+- `tests/smoke/2026-11-25/final-rc5-verify.log` — final rc.5 `pnpm verify`, **13/13 PASS**, 746/746 unit+integration, prototype E2E 14/14.
+- `tests/smoke/2026-11-25/studio-cold-import-diag.log` — root cause: cold `@intent/server` import took 23,233 ms.
+- `tests/smoke/2026-11-25/ci-cb60f28-watch.log` — CI run `46592997747` at `cb60f28`, all four jobs `success`.
 
 ## AEGIS agent-driven GUI evidence (2026-11-29, NOT human)
 

@@ -54,7 +54,7 @@ the linter where possible; they reduce generic output but cannot guarantee taste
 
 ## Verification
 
-A fresh `pnpm verify` passed **13/13 steps** on this machine (Windows 11, Node v22.23.4, pnpm 9.7.1) on 2026-11-29: unit+integration **746/746**, prototype E2E (MCP stdio) **14/14**, `context:check` green. Evidence: `VERIFY-REPORT.md`, `tests/smoke/2026-11-25/verify-rc4-green-2.log`, and the post-merge rerun `tests/smoke/2026-11-25/aegis-main-final-verify.log`. CI (Ubuntu/macOS/Windows) was observed green at **v0.9.0-rc.4** on 2026-11-29 (run `46295442549`, head `6d016d7`): windows-latest, ubuntu-latest, macos-latest and the Playwright e2e job all `success`. Earlier snapshots claiming rc.4 CI was unobserved are outdated.
+A fresh `pnpm verify` passed **13/13 steps** on this machine (Windows 11, Node v22.23.4, pnpm 9.7.1) on 2026-12-01: unit+integration **746/746**, prototype E2E (MCP stdio) **14/14**, `context:check` green. Evidence: `VERIFY-REPORT.md` and `tests/smoke/2026-11-25/final-rc5-verify.log`. The `open_studio` cold-start root cause is recorded in `tests/smoke/2026-11-25/studio-cold-import-diag.log` (cold `@intent/server` import 23,233 ms); the fix keeps the deadline bounded. CI was observed green at code head **`cb60f28`** on 2026-12-01 (run `46592997747`): windows-latest, ubuntu-latest, macos-latest and the Playwright e2e job all `success`. Earlier rc.4 run `46295442549` was also green.
 
 | Step | Status | Evidence |
 |------|--------|----------|
@@ -62,7 +62,7 @@ A fresh `pnpm verify` passed **13/13 steps** on this machine (Windows 11, Node v
 | build | PASS | 10/10 packages build clean |
 | typecheck | PASS | 0 errors |
 | lint | PASS | 0 errors |
-| unit+integration tests | PASS | **746/746 across 11 packages** (2026-11-29) |
+| unit+integration tests | PASS | **746/746 across 11 packages** (2026-12-01) |
 | multi-process tests | PASS | 2/2 different-objects, 2/2 same-object |
 | sigkill test | PASS | SIGKILLed stale scene lock reclaimed |
 | mutation proof | PASS | 5/5 mutations detected (lock, conflict, scope, descendant-lock, schema) |
@@ -90,7 +90,7 @@ AEGIS agent-driven GUI evidence (2026-11-29): `tests/smoke/2026-11-25/aegis/` co
 
 - **The interview has no hard question limit (final master order 2026-11-21).** It keeps asking — past any soft cap — until every required topic is covered and the user picks "Exactly right". The meter is honest: the server caps it at **89** while any required topic is uncovered, and 100 is reachable only from real evidence (`reason` names a still-uncovered topic). The "97–99%" figure belongs to the acceptance-rate target, not to the interview meter, and is never claimed as a measured result.
 - **Intent's "97–99% intent match" target is not verified by any test in this repo.** The meter computes a weighted understanding score from slot evidence only (it cannot be inflated by the agent), but no production session with a real user has produced the 97–99% acceptance-rate number here. It is a target, not a measured result.
-- **CI is observed green, but only for the runs listed above.** GitHub forces Actions onto the Node 24 runtime (Node 20 deprecated) and prints annotations to that effect; these are warnings, not failures. No macOS/Ubuntu benchmark re-measurement has been done (the bench tripwires are CI-host-relative, see `bench.test.ts` and `docs/security.md`).
+- **CI is observed green, but only for the runs listed above (`46295442549` at rc.4 and `46592997747` at `cb60f28`).** GitHub forces Actions onto the Node 24 runtime (Node 20 deprecated) and prints annotations to that effect; these are warnings, not failures. No macOS/Ubuntu benchmark re-measurement has been done (the bench tripwires are CI-host-relative, see `bench.test.ts` and `docs/security.md`).
 - **Interview completion has not been driven end-to-end by a human in a fresh session.** The `ask_user` tool persists the pending question and the Studio Interview tab renders it; the real-UI roundtrip (agent asks → user answers in Studio → `get_feedback` returns it once) is tested at the HTTP/Playwright layer, and a scripted-agent simulator runs full interviews through the real handler (`interview-simulator.test.ts`). An agent-driven Kilo Code 7.8.31 session did start an interview from a plain prompt; `tests/smoke/CHECKLIST.md` labels that row "agent-driven" and leaves the human-gate rows "Not run".
 - **The Studio SPA shell is built and tested** (Inspector / Feedback / Interview tabs, Playwright suite 102/102); what does NOT exist yet is the measured acceptance-rate story — the 97–99% target is unproven by this repo.
 - **No human live Claude Code or Cursor session has been driven end-to-end by this repo.** The connection steps are verified against the official docs (2026-11-21, see `docs/versions.md`), and `intent mcp` round-trips tools with a real MCP client over stdio. An agent-driven Kilo Code session and deterministic scripted E2E runs exist; neither is a human trial. `tests/smoke/CHECKLIST.md` records which rows were actually exercised and which remain "Not run".
@@ -152,12 +152,12 @@ See `docs/USAGE.md` for the first-session script and the manual trigger line.
   ruleset, annotations, Studio overlay, keyframes/animations, intent profile
   and interview metrics are present; the RenderModel refactor, the M2.C
   remainder and M3 are not done. See `RC.md` → "Known limits" for the dated,
-  evidence-backed list. The rc.4 GitHub pre-release is published at
-  https://github.com/BilalAjmad/intent-communication/releases/tag/v0.9.0-rc.4
-  with the rc.4 tarball; npm publish is blocked (`npm whoami` → `ENEEDAUTH`).
-- CI (Ubuntu/macOS/Windows) was green at v0.9.0-rc.4 on 2026-11-29 (run
-  `46295442549`, head `6d016d7`, 4/4 jobs success); macOS/Linux pixel fidelity
-  is still unmeasured.
+  evidence-backed list. The rc.5 GitHub pre-release is published at
+  https://github.com/BilalAjmad/intent-communication/releases/tag/v0.9.0-rc.5
+  with release notes; npm publish is blocked (`npm whoami` → `ENEEDAUTH`). The rc.4
+  tarball remains the last installed-artifact evidence; no new rc.5 tarball was built.
+- CI (Ubuntu/macOS/Windows) was green at code head `cb60f28` on 2026-12-01 (run
+  `46592997747`, 4/4 jobs success); macOS/Linux pixel fidelity is still unmeasured.
 
 ## Uninstall
 

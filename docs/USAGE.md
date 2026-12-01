@@ -69,6 +69,9 @@ The tarball is attached to the v0.9.0-rc.4 GitHub pre-release, so the direct ins
 npm install -g https://github.com/BilalAjmad/intent-communication/releases/download/v0.9.0-rc.4/intent-studio-0.9.0-rc.4.tgz
 ```
 
+The `v0.9.0-rc.5` tag/release (2026-12-01) is a source/tag release; no new npm or
+tarball artifact was built, so rc.4 remains the last installed-artifact evidence.
+
 ### From source
 
 ```powershell
