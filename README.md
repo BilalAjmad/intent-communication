@@ -152,12 +152,13 @@ See `docs/USAGE.md` for the first-session script and the manual trigger line.
   ruleset, annotations, Studio overlay, keyframes/animations, intent profile
   and interview metrics are present; the RenderModel refactor, the M2.C
   remainder and M3 are not done. See `RC.md` → "Known limits" for the dated,
-  evidence-backed list. The rc.5 GitHub pre-release is published at
-  https://github.com/BilalAjmad/intent-communication/releases/tag/v0.9.0-rc.5
+  evidence-backed list. The rc.6 GitHub pre-release is published at
+  https://github.com/BilalAjmad/intent-communication/releases/tag/v0.9.0-rc.6
   with release notes; npm publish is blocked (`npm whoami` → `ENEEDAUTH`). The rc.4
-  tarball remains the last installed-artifact evidence; no new rc.5 tarball was built.
+  tarball remains the last installed-artifact evidence; no new rc.6 tarball was built.
 - CI (Ubuntu/macOS/Windows) was green at code head `cb60f28` on 2026-12-01 (run
-  `46592997747`, 4/4 jobs success); macOS/Linux pixel fidelity is still unmeasured.
+  `46592997747`, 4/4 jobs success) and after the rc.6 flaky-test fixes (run
+  `46623820644`, 4/4 jobs success); macOS/Linux pixel fidelity is still unmeasured.
 
 ## Uninstall
 
