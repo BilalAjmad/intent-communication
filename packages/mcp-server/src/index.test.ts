@@ -146,9 +146,11 @@ describe("MCP Server", () => {
   describe("getFeedbackTool", () => {
     it("returns empty feedback for missing scene", async () => {
       const sceneId = "s_01ARZ3NDEKTSV4RRFFQ69G5FAV";
+      // The preceding open_studio test starts a real server on testDir; do not share its interview lock.
+      context = createMCPContext(testDir + "-feedback");
       const result = await handleMCPRequest("get_feedback", { sceneId }, context);
       expect(result.feedback).toEqual([]);
-    });
+    }, 30000);
   });
 
   describe("askUserTool", () => {
