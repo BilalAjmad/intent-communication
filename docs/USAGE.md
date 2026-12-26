@@ -7,27 +7,51 @@
 
 ## Install
 
-### Option 1 — global auto (no commands in every session)
+Intent has **two separate install modes**. Each writes different files; run only
+the one you want (or both).
+
+### Mode 1 — Auto (`intent setup`, default `--mode auto`)
+
+All agents follow Intent with **no command typed**:
 
 ```powershell
 npm install -g <path-to>/intent-studio-0.9.0-rc.4.tgz
 intent --version   # 0.9.0-rc.4
+
+intent setup --scope user        # checklist; or: --yes --all --agents claude-code,cursor
 ```
 
-`intent init` in a project merges the MCP server into that project's agent configs;
+`--mode auto` (the default) writes, per selected agent:
+- the `intent` MCP stdio entry, and
+- a **standing rules block** in that agent's rules file (never overwrites; marker-delimited, backed up first).
 
-Optionally also register globally (one time, all agents):
-- Claude Code: `claude mcp add --scope user intent -- node <path>/intent.cjs mcp` → `claude mcp list` shows **Connected**
-- Cursor: `~/.cursor/mcp.json`, Kilo: `~/.config/kilo/kilo.jsonc`, OpenCode: `~/.config/opencode/opencode.json`, Codex: `~/.codex/config.toml`, Qwen: `~/.qwen/settings.json`, Gemini: `~/.gemini/settings.json` — all get an `intent` stdio entry.
-- A marked `Intent (global)` block is appended to each agent's global instruction file (never overwrites).
+It writes **no slash-command files**. Optionally also merge MCP into a specific
+project with `intent init` (see Mode 2 for what init adds). Global entry points:
+Claude Code `claude mcp add --scope user intent -- node <path>/intent.cjs mcp`
+→ `claude mcp list` shows **Connected**; Cursor `~/.cursor/mcp.json`, Kilo
+`~/.config/kilo/kilo.jsonc`, OpenCode `~/.config/opencode/opencode.json`,
+Codex `~/.codex/config.toml`, Qwen `~/.qwen/settings.json`, Gemini
+`~/.gemini/settings.json` all take an `intent` stdio entry.
 
-After this, just open your agent in a project and say: **"Design a booking app for my salon"** — the agent uses the tools automatically.
+After this, just open your agent in a project and say: **"Design a booking app
+for my salon"** — the agent uses the tools automatically.
 
-### Option 2 — slash commands and universal setup
+### Mode 2 — Gated (`intent setup --mode gated`, or `intent init`)
 
-`intent init` writes these into your project (generated from one canonical source, drift-tested):
+Nothing runs until you type the command:
+
+```powershell
+intent init                       # project: .intent/ + MCP + slash commands + gated AGENTS.md block
+intent setup --mode gated --scope user   # same gating for every agent on this machine
+```
+
+`--mode gated` writes the MCP entry + **slash-command files only** (no standing
+rules):
+
 - `.claude/commands/intent.md`, `.claude/commands/prototype.md`
 - `.cursor/commands/intent.mdc`, `.cursor/commands/prototype.mdc`
+
+(all generated from one canonical source, drift-tested)
 
 Use `/intent` **once** at the start of a session (the rules apply for the whole
 session — not every message). `/intent` is interview-only: one question at a
@@ -45,8 +69,10 @@ and `prototype:` trigger phrases in the AGENTS/rules block instead.
 
 For agents already installed on your machine, run `intent setup` (checklist),
 or `intent setup --yes --all`, `--agents claude-code,cursor`, `--scope user`,
-`--dry-run`, or `--uninstall`. It merges MCP config + rules + commands,
-backing up first and preserving other servers. Only this explicit command may
+`--mode auto|gated`, `--dry-run`, or `--uninstall`. It merges MCP config plus
+the active mode's targets (`auto` = standing rules, `gated` = slash commands),
+backing up first and preserving other servers; `--uninstall` removes every
+Intent target regardless of mode. Only this explicit command may
 touch user-level agent config; npm postinstall does not (R-B31). Verified doc
 URLs and the UNVERIFIED list are in `docs/versions.md`; unverified agents get
 a manual snippet rather than a guessed config edit.

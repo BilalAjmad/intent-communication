@@ -3,22 +3,28 @@
 Intent closes the "intent gap" — the problem where a user writes a short prompt,
 the AI guesses, and the output only matches ~70% of what they actually wanted.
 
-## Two ways to use it
+## Two install modes
 
-**Option 1 — Global auto (recommended, no slash commands).** Install once, and every
-configured AI agent on this machine follows Intent rules automatically for all
-design/UI work: it interviews you one question at a time, and you edit visually in
-the Studio. No command to type per session. See `docs/USAGE.md`.
+Intent ships two **separate** installation paths. Pick one; they write different
+files, so running both is only needed if you want both behaviours.
 
-**Option 2 — Slash commands (`/intent`, `/prototype`).** Paste `/intent` **once at
-the start of a conversation** — the agent then follows the interview rules for the
-whole session (no need to paste it in every message). `/prototype` switches the
-same session to visual Studio editing. `intent init` writes both commands into
-`.claude/commands/` and `.cursor/commands/` of your project; they are also
-installed globally for the agents on this machine.
+**Mode 1 — Auto (`intent setup`, default `--mode auto`).** Writes the `intent`
+MCP entry plus a **standing rules block** in the agent's rules file
+(`CLAUDE.md` / `AGENTS.md` / equivalent). Every configured agent then follows
+Intent by itself for design/UI work — one-question interview, Studio editing —
+with **no slash command typed**. No command files are written.
 
-These two options are independent: you can use only one, or both (they are the
-same rules underneath).
+**Mode 2 — Gated (`intent setup --mode gated`, or `intent init`).** Writes the
+MCP entry plus **slash-command files only** (`.claude/commands/intent.md`,
+`.cursor/commands/*.mdc`), and no standing rules. Nothing runs until the user
+types `/intent` (interview) or `/prototype` (Studio). `intent init` also
+creates the `.intent/` project folder and an `AGENTS.md` block whose wording is
+gated: the agent must wait for the command.
+
+Flags for both: `--yes --all --agents a,b --scope user|project --dry-run
+--uninstall`. `--uninstall` always removes every Intent target regardless of
+mode. The two modes are independent: use only one, or both (same rules
+underneath).
 
 Intent raises intent match toward a **97–99% target** in two steps:
 
@@ -35,10 +41,12 @@ MCP tools — no API keys, no LLM calls inside the repo, no cloud. The
 ### Universal setup (explicit command only)
 
 `intent setup` detects installed agents and shows a preselected checklist. It
-merges the `intent` MCP entry, rules and slash-command files for each selected
-agent, backs up before every write, preserves other config keys, and prints a
-final table. Flags: `--yes --all --agents a,b --scope user|project --dry-run
---uninstall`. Only this **explicit** command may edit user-level agent config;
+merges the `intent` MCP entry plus the mode's targets — `auto`: standing rules;
+`gated`: slash-command files — for each selected agent, backs up before every
+write, preserves other config keys, and prints a final table (the header names
+the active mode). Flags: `--yes --all --agents a,b --scope user|project --mode
+auto|gated --dry-run --uninstall`. Only this **explicit** command may edit
+user-level agent config;
 npm lifecycle scripts never do (rule R-B31). Agents whose config format could
 not be verified on 2026-11-21 get a manual snippet instead of a guessed edit;
 see `docs/versions.md`.

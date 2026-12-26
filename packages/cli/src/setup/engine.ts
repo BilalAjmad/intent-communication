@@ -13,6 +13,13 @@ export interface ApplySetupOptions {
   uninstall: boolean;
   /** Install even when an agent was not detected (--all). */
   all?: boolean;
+  /**
+   * Install mode: `auto` (default) writes MCP + standing rules only — every
+   * configured agent follows Intent with no command typed; `gated` writes MCP
+   * + slash commands only — nothing runs until the user types `/intent`.
+   * Uninstall always removes every Intent target regardless of mode.
+   */
+  mode?: "auto" | "gated";
 }
 
 async function assertSafe(file: string, env: SetupEnv): Promise<string> {
@@ -166,9 +173,19 @@ export async function applySetup(opts: ApplySetupOptions): Promise<SetupResult[]
       results.push({ agent: adapter.id, status: "skipped", paths: [], note: "not detected" });
       continue;
     }
-    const targets = adapter.targets(opts.env, opts.scope);
+    const mode = opts.mode ?? "auto";
+    const allTargets = adapter.targets(opts.env, opts.scope);
+    const targets = allTargets.filter((t) => {
+      if (opts.uninstall) return true;
+      return mode === "auto" ? t.kind !== "command" : t.kind !== "rules";
+    });
     if (targets.length === 0) {
-      results.push({ agent: adapter.id, status: "manual", paths: [], note: adapter.note ?? "manual configuration required" });
+      results.push({
+        agent: adapter.id,
+        status: allTargets.length === 0 ? "manual" : "skipped",
+        paths: [],
+        note: allTargets.length === 0 ? adapter.note ?? "manual configuration required" : `no ${mode}-mode targets`,
+      });
       continue;
     }
     try {

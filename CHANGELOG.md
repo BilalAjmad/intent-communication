@@ -1,5 +1,20 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- Two separate install modes for `intent setup`: `--mode auto` (default) writes the MCP entry + standing rules only, so every configured agent follows Intent with no command typed; `--mode gated` writes the MCP entry + slash-command files only, so nothing runs until the user types `/intent`. `--uninstall` still removes every Intent target regardless of mode.
+- `intent init`'s `AGENTS.md` block now states the gated contract: the agent must wait for `/intent` / `/prototype` before touching Intent tools.
+
+### Changed
+
+- `intent setup` no longer writes rules and slash commands in one pass; its output header names the active mode, and agents with no target for the selected mode are reported as skipped with a note instead of silently configured.
+
+### Fixes
+
+- Serialized `@intent/mcp-server` test files (`fileParallelism: false`, same pattern as `@intent/engine`): tests that spawn a real studio server or do timed file I/O were blowing the default 5s timeout under sibling-worker contention in CI. Assertions unchanged.
+
 ## 0.9.0-rc.6 - 2026-12-01
 
 ### Fixes

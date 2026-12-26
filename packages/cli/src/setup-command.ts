@@ -14,8 +14,17 @@ export interface SetupOptions {
   all?: boolean;
   agents?: string;
   scope?: string;
+  mode?: string;
   dryRun?: boolean;
   uninstall?: boolean;
+}
+
+function parseMode(value: string | undefined): "auto" | "gated" | undefined {
+  if (value === undefined) return undefined;
+  if (value === "auto" || value === "gated") return value;
+  console.error(chalk.red(`Invalid --mode "${value}". Use: auto (MCP + rules, no command typed) or gated (slash commands, runs only on /intent).`));
+  process.exitCode = 1;
+  return undefined;
 }
 
 function parseScope(value: string | undefined): Scope {
@@ -52,6 +61,8 @@ export async function runSetup(projectRoot: string, options: SetupOptions): Prom
     return;
   }
   const scope = parseScope(options.scope);
+  const mode = parseMode(options.mode);
+  if (options.mode !== undefined && mode === undefined) return; // invalid --mode; parseMode reported it
   const env: SetupEnv = {
     home: homedir(),
     projectRoot: resolve(projectRoot),
@@ -67,10 +78,13 @@ export async function runSetup(projectRoot: string, options: SetupOptions): Prom
   const results = await applySetup({
     env, scope, adapters: ADAPTERS, selected, dryRun: options.dryRun === true,
     uninstall: options.uninstall === true, all: options.all === true,
+    ...(mode !== undefined ? { mode } : {}),
   });
 
   console.log("");
-  console.log(chalk.bold(`Intent setup — scope ${scope}${options.uninstall ? " (uninstall)" : ""}`));
+  console.log(
+    chalk.bold(`Intent setup — scope ${scope}, mode ${mode ?? "auto"}${options.uninstall ? " (uninstall)" : ""}`),
+  );
   console.log(chalk.gray("Agent".padEnd(20) + "Status".padEnd(24) + "Config paths"));
   for (const r of results) {
     console.log(chalk.gray(r.agent.padEnd(20) + statusLabel(r.status).padEnd(24) + (r.paths[0] ?? "-")));
@@ -97,11 +111,12 @@ export async function runSetup(projectRoot: string, options: SetupOptions): Prom
 export function registerSetupCommand(program: Command): void {
   program
     .command("setup")
-    .description("Register Intent with installed coding agents (MCP + slash commands + rules)")
+    .description("Register Intent with installed coding agents (auto: MCP + rules; gated: MCP + slash commands)")
     .option("--yes", "Accept the preselected agents without prompting")
     .option("--all", "Select all known agents, even undetected ones")
     .option("--agents <ids>", "Comma-separated agent ids")
     .option("--scope <scope>", "user or project (default: project)")
+    .option("--mode <mode>", "auto = MCP + standing rules (no command typed); gated = slash commands (runs only on /intent)")
     .option("--dry-run", "Print the plan; write nothing")
     .option("--uninstall", "Remove only Intent's entries/blocks from agent configs")
     .action(async (options: SetupOptions) => {

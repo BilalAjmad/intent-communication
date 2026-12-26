@@ -72,7 +72,7 @@ describe("universal setup — registry", () => {
 });
 
 describe("universal setup — merge, idempotence, dry-run, uninstall", () => {
-  it("merges MCP entries, rules and slash commands; preserves other servers", async () => {
+  it("auto mode (default) merges MCP + rules only; no slash commands", async () => {
     await fs.writeFile(resolve(project, ".mcp.json"), JSON.stringify({ mcpServers: { other: { command: "other" } }, custom: 1 }), "utf-8");
     const results = await install(["claude-code", "cursor"]);
     expect(results.every((r) => r.status === "configured")).toBe(true);
@@ -86,9 +86,24 @@ describe("universal setup — merge, idempotence, dry-run, uninstall", () => {
     expect(cursor.mcpServers.intent.type).toBe("stdio");
     expect(cursor.mcpServers.intent.command).toContain("home with spaces");
 
+    // Standing rules: every configured agent follows Intent with no command typed.
+    expect(await fs.readFile(resolve(project, ".claude/CLAUDE.md"), "utf-8")).toContain("<!-- intent:setup:start -->");
+    // Gated artefacts must NOT appear in auto mode.
+    await expect(fs.access(resolve(project, ".claude/commands/intent.md"))).rejects.toThrow();
+    await expect(fs.access(resolve(project, ".cursor/commands/prototype.mdc"))).rejects.toThrow();
+  });
+
+  it("gated mode merges MCP + slash commands only; no standing rules", async () => {
+    const results = await install(["claude-code", "cursor"], { mode: "gated" });
+    expect(results.every((r) => r.status === "configured")).toBe(true);
+
+    const claude = await readJson(resolve(project, ".mcp.json"));
+    expect(claude.mcpServers.intent).toEqual(env.intentCommand);
+
     expect(await fs.readFile(resolve(project, ".claude/commands/intent.md"), "utf-8")).toBe(INTENT_COMMAND_BODY);
     expect(await fs.readFile(resolve(project, ".cursor/commands/prototype.mdc"), "utf-8")).toBe(PROTOTYPE_COMMAND_BODY);
-    expect(await fs.readFile(resolve(project, ".claude/CLAUDE.md"), "utf-8")).toContain("<!-- intent:setup:start -->");
+    // Nothing runs until the user types /intent — no standing rules block.
+    await expect(fs.access(resolve(project, ".claude/CLAUDE.md"))).rejects.toThrow();
   });
 
   it("is idempotent and backs up before the first change", async () => {
