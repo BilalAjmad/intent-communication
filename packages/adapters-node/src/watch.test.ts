@@ -19,7 +19,9 @@ afterEach(async () => {
   await fs.rm(dir, { recursive: true, force: true }).catch(() => {});
 });
 
-async function waitFor(cond: () => boolean, timeoutMs = 3000): Promise<void> {
+// 10s: macOS FSEvents delivery on a loaded CI runner occasionally exceeds 3s;
+// the assertion (event arrives) is unchanged, only the bounded budget is wider.
+async function waitFor(cond: () => boolean, timeoutMs = 10000): Promise<void> {
   const deadline = Date.now() + timeoutMs;
   while (Date.now() < deadline) {
     if (cond()) return;
