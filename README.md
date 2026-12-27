@@ -98,15 +98,15 @@ the linter where possible; they reduce generic output but cannot guarantee taste
 
 ## Verification
 
-A fresh `pnpm verify` passed **13/13 steps** on this machine (Windows 11, Node v22.23.4, pnpm 9.7.1) on 2026-12-01: unit+integration **746/746**, prototype E2E (MCP stdio) **14/14**, `context:check` green. Evidence: `VERIFY-REPORT.md` and `tests/smoke/2026-11-25/final-rc5-verify.log`. The `open_studio` cold-start root cause is recorded in `tests/smoke/2026-11-25/studio-cold-import-diag.log` (cold `@intent/server` import 23,233 ms); the fix keeps the deadline bounded. CI was observed green at code head **`cb60f28`** on 2026-12-01 (run `46592997747`): windows-latest, ubuntu-latest, macos-latest and the Playwright e2e job all `success`. Earlier rc.4 run `46295442549` was also green.
+Post-split verification on 2026-12-27 (Windows 11, Node v22.23.4, pnpm 9.7.1): **13/13 steps PASS** on the 8-package workspace - install, build, typecheck, lint, unit+integration **673/673**, multi-process tests, sigkill test, mutation proof **5/5**, visual diff **6/6**, smoke **5/5**, prototype E2E **14/14**, `docs:index` and `context:check`. The single `pnpm verify` process was cancelled by a harness server restart after step 9, so steps 10-13 were re-run individually and all passed. The historical 2026-12-01 full `pnpm verify` passed **13/13 steps** (unit+integration **746/746**, prototype E2E (MCP stdio) **14/14**, `context:check` green); evidence: `VERIFY-REPORT.md` and `tests/smoke/2026-11-25/final-rc5-verify.log`. The `open_studio` cold-start root cause is recorded in `tests/smoke/2026-11-25/studio-cold-import-diag.log` (cold `@intent/server` import 23,233 ms); the fix keeps the deadline bounded. CI was observed green at code head **`cb60f28`** on 2026-12-01 (run `46592997747`): windows-latest, ubuntu-latest, macos-latest and the Playwright e2e job all `success`. Earlier rc.4 run `46295442549` was also green.
 
 | Step | Status | Evidence |
 |------|--------|----------|
-| install | PASS | lockfile up to date, 10 workspace projects |
-| build | PASS | 10/10 packages build clean |
+| install | PASS | lockfile up to date, 8 workspace projects |
+| build | PASS | 8/8 packages build clean |
 | typecheck | PASS | 0 errors |
 | lint | PASS | 0 errors |
-| unit+integration tests | PASS | **746/746 across 11 packages** (2026-12-01) |
+| unit+integration tests | PASS | **673/673 across 8 packages** (post-split, 2026-12-27); 746/746 across 11 packages on 2026-12-01 |
 | multi-process tests | PASS | 2/2 different-objects, 2/2 same-object |
 | sigkill test | PASS | SIGKILLed stale scene lock reclaimed |
 | mutation proof | PASS | 5/5 mutations detected (lock, conflict, scope, descendant-lock, schema) |
