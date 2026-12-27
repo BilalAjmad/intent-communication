@@ -109,7 +109,13 @@ Scope: M1, in-tree state at the current working tree (M2.A engine growth and M2.
 
 See `git log --oneline` and the change log in docs/plan.md §19. Earlier RC numbers (379/379 unit, pre-Interview-tab) are superseded by the 2026-11-15 state above.
 
-## Known limits — 2026-11-25 (v0.9.0-rc.4)
+## Known limits - 2026-12-27 (repository split)
+
+- **`open_studio`'s real-server path is not exercised in this repo anymore.** The `--studio` E2E variant, the 21 Studio Playwright specs, and `packages/server`/`packages/studio` moved to the `intent-design` repo. Here `open_studio` is covered by the 8-tool contract tests plus a bundled stub entry (`INTENT_STUDIO_ENTRY`), which prove arg passing, spawn, runtime.json polling, and the not-installed error - not a real Studio HTTP 200. Last real-server evidence: rc.4 tarball E2E **15/15 including `open_studio` HTTP 200** (2026-11-29, pre-split).
+- **The `intent-design` repo is brand new (2026-12-27).** Its install/build/test status is reported in that repo's own README; it was not part of this repo's verify run.
+- **CI here no longer builds `@intent/studio`/`@intent/server` or runs the `--studio` step**, so a regression in the split seam (entry resolution, error path) is caught by unit/contract tests only, not by an HTTP check.
+
+## Known limits - 2026-11-25 (v0.9.0-rc.4)
 
 - **Human Gate 1 is still open.** The 2026-11-25 Kilo Code 7.8.31 session is agent-driven (a driver script replies with the operator's own stated answers); result cells in `tests/smoke/CHECKLIST.md` are filled only for rows that session actually exercised, and the rest stay "Not run". No human has run `/intent` → `/prototype` end to end.
 - **97% intent match is an unmeasured target**, never a result. The agent-driven trial (`tests/trial/`) reports measured numbers with denominators and is labelled as simulated personas.

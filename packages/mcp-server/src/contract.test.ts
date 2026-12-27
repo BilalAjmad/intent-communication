@@ -2,6 +2,7 @@ import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { promises as fs } from "node:fs";
 import os from "node:os";
 import { resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { createMCPContext, handleMCPRequest, MCP_TOOLS } from "./index";
 import { ErrorCodes, isIntentError } from "@intent/core";
 
@@ -34,8 +35,13 @@ const SCENE = {
 
 let testDir: string;
 let context: ReturnType<typeof createMCPContext>;
+let prevStudioEntry: string | undefined;
 
 beforeAll(async () => {
+  // The real Studio server moved to the intent-design repo; open_studio runs
+  // against the bundled stub, which honors the same runtime.json contract.
+  prevStudioEntry = process.env.INTENT_STUDIO_ENTRY;
+  process.env.INTENT_STUDIO_ENTRY = fileURLToPath(new URL("../fixtures/studio-stub.mjs", import.meta.url));
   testDir = resolve(os.tmpdir(), `.test-mcp-contract-${Date.now()}-${Math.random().toString(36).slice(2)}`);
   await fs.rm(testDir, { recursive: true, force: true }).catch(() => {});
   const scenesDir = resolve(testDir, ".intent", "scenes");
@@ -45,6 +51,8 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
+  if (prevStudioEntry === undefined) delete process.env.INTENT_STUDIO_ENTRY;
+  else process.env.INTENT_STUDIO_ENTRY = prevStudioEntry;
   await fs.rm(testDir, { recursive: true, force: true }).catch(() => {});
 });
 

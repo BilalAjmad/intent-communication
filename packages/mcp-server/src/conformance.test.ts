@@ -1,6 +1,4 @@
 import { describe, it, expect } from "vitest";
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
 import { ErrorCodes } from "@intent/core";
 import { MCP_TOOLS } from "./index";
 import {
@@ -84,22 +82,4 @@ describe("Conformance: Interview bank (intent.md 6.3-6.5)", () => {
   });
 });
 
-describe("Conformance: SEC-01..SEC-07 are implemented in the server package", () => {
-  // The real SEC tests live in packages/server/src/security.test.ts and are
-  // executed by that package's test run. This checks that each one exists and
-  // is named as trd 22 requires, so the coverage cannot silently vanish.
-  it("the server package declares a test for each of SEC-01 to SEC-07", () => {
-    const sources = [resolve(__dirname, "../../server/src/index.test.ts"), resolve(__dirname, "../../server/src/security.test.ts")].map((p) => {
-      try {
-        return readFileSync(p, "utf-8");
-      } catch {
-        return "";
-      }
-    });
-    const combined = sources.join("\n");
-    for (let n = 1; n <= 7; n++) {
-      const id = `SEC-0${n}`;
-      expect(combined, `server package has no ${id} test`).toContain(id);
-    }
-  });
-});
+

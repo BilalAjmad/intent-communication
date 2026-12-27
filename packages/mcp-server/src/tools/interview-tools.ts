@@ -248,19 +248,26 @@ export const openStudioTool: MCPTool = {
     const { readFile } = await import("node:fs/promises");
     const { existsSync, mkdirSync } = await import("node:fs");
     const { spawn } = await import("node:child_process");
-    const { resolve } = await import("node:path");
+    const { resolve, dirname } = await import("node:path");
 
     try { mkdirSync(projectRoot, { recursive: true }); } catch { /* ignore */ }
     const runtimePath = resolve(projectRoot, ".intent", "runtime.json");
 
+    // The Studio server (packages/studio + packages/server) lives in the
+    // separate intent-design repo. Resolve its entry: explicit env override
+    // (tests / power users), then an installed intent-design package resolved
+    // from the project root, then from this module's own location.
     const candidates: string[] = [];
-    if (process.argv[1] && /cli\.js$|intent\.cjs$/.test(process.argv[1])) candidates.push(process.argv[1]);
-    let dir = process.cwd();
-    for (let i = 0; i < 8; i++) {
-      candidates.push(resolve(dir, "packages", "cli", "dist", "cli.js"));
-      const parent = resolve(dir, "..");
-      if (parent === dir) break;
-      dir = parent;
+    if (process.env["INTENT_STUDIO_ENTRY"]) candidates.push(process.env["INTENT_STUDIO_ENTRY"]);
+    const { createRequire } = await import("node:module");
+    for (const from of [resolve(projectRoot, "package.json"), import.meta.url]) {
+      try {
+        const req = createRequire(from);
+        const pkgPath = req.resolve("intent-design/package.json");
+        const pkg = JSON.parse(await readFile(pkgPath, "utf8")) as { bin?: string | Record<string, string> };
+        const binRel = typeof pkg.bin === "string" ? pkg.bin : pkg.bin?.["intent-design"];
+        if (binRel) candidates.push(resolve(dirname(pkgPath), binRel));
+      } catch { /* not installed from this base */ }
     }
     let entry: string | null = null;
     for (const c of candidates) {
@@ -276,16 +283,8 @@ export const openStudioTool: MCPTool = {
     };
 
     if (!runtime?.port || !(await probe(runtime.port))) {
-      if (!entry) throw new IntentError(ErrorCodes.E_INTERNAL, "Cannot locate the intent CLI entry to start the Studio");
+      if (!entry) throw new IntentError(ErrorCodes.E_INTERNAL, "Design Studio is not installed (package 'intent-design'). Install it in this project, or set INTENT_STUDIO_ENTRY to a studio server entry script, to use open_studio.");
 
-      // Resolve a studio public dir to serve.
-      let spaDir: string | null = null;
-      const spaCandidates: string[] = [];
-      let sdir = process.cwd();
-      for (let i = 0; i < 8; i++) { spaCandidates.push(resolve(sdir, "packages", "studio", "public")); const p = resolve(sdir, ".."); if (p === sdir) break; sdir = p; }
-      for (const c of spaCandidates) {
-        try { if (existsSync(resolve(c, "index.html"))) { spaDir = c; break; } } catch { /* ignore */ }
-      }
       let childDiagnostic = "";
       const redact = (text: string): string =>
         text.replace(/http:\/\/127\.0\.0\.1:\d+\/#t=\S+/g, "http://127.0.0.1:<port>/#t=<redacted>");
@@ -295,7 +294,7 @@ export const openStudioTool: MCPTool = {
       const startContext = `platform=${process.platform}; entry=${entry}; cwd=${projectRoot}`;
       const child = spawn(process.execPath, [entry, "studio", "--no-open"], {
         cwd: projectRoot,
-        env: { ...process.env, INTENT_PROJECT_ROOT: projectRoot, ...(spaDir ? { INTENT_SPA_DIR: spaDir } : {}) },
+        env: { ...process.env, INTENT_PROJECT_ROOT: projectRoot },
         detached: true,
         stdio: ["ignore", "pipe", "pipe"],
       });

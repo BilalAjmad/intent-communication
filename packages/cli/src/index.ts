@@ -14,7 +14,6 @@ import { CLI_VERSION } from "./version.js";
 import { initCommand } from "./commands/init.js";
 import { doctorCommand } from "./commands/doctor.js";
 import { exportCommand } from "./commands/export.js";
-import { registerStudioCommand } from "./commands/studio.js";
 
 interface CLIContext {
   projectRoot: string;
@@ -118,7 +117,21 @@ export function createCLI(): Command {
       });
     });
 
-  registerStudioCommand(program);
+  // The Studio server (packages/studio + packages/server) moved to the
+  // separate intent-design repo on 2026-12-27; keep a pointer instead of an
+  // unknown-command error so agents get an actionable next step.
+  program
+    .command("studio")
+    .description("Start the Prototype Studio (moved to the intent-design repo)")
+    .option("--no-open", "Do not open the browser")
+    .action(() => {
+      console.error(
+        chalk.red(
+          "intent studio moved to the intent-design repo. Install it (npm i intent-design) and run `intent-design studio`, or set INTENT_STUDIO_ENTRY so open_studio can start it.",
+        ),
+      );
+      process.exitCode = 1;
+    });
 
   return program;
 }

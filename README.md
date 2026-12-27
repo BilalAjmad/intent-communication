@@ -3,6 +3,42 @@
 Intent closes the "intent gap" — the problem where a user writes a short prompt,
 the AI guesses, and the output only matches ~70% of what they actually wanted.
 
+## Repository split (2026-12-27)
+
+This repo is the **Intent side only**: schema, core, linter, adapters-node,
+engine, mcp-server, skills, cli. The **Prototype Studio** (the visual editor:
+`packages/studio`, `packages/server`, its 21 Playwright specs, the `--studio`
+E2E variant, and the design docs) now lives in the separate
+[`intent-design`](https://github.com/BilalAjmad/intent-design) repo — clone it side by side if you want the Studio.
+
+What the split means in practice:
+
+- **`open_studio` still exists** as one of the 8 MCP tools; it starts the
+  Studio only if `intent-design` is installed in the project (or
+  `INTENT_STUDIO_ENTRY` points at a studio entry script). Otherwise it fails
+  with an explicit error naming both options.
+- **`intent studio`** prints a pointer to `intent-design` instead of starting
+  a server.
+- **Interview → brief → scene → export** (everything except visual editing)
+  is fully in this repo and unchanged.
+
+## Status (2026-12-27)
+
+**Progress: 75% complete** (9 of 12 split-and-release tasks done; this is a release candidate, not a finished product).
+
+- [x] Split the Prototype Studio into `intent-design` (`packages/studio`, `packages/server`, 21 Playwright specs, design docs)
+- [x] Two install modes: `intent setup --mode auto` (default) and `--mode gated`; `intent setup --uninstall`
+- [x] `open_studio` resolves the `intent-design` entry (`INTENT_STUDIO_ENTRY` or installed package) with bounded, token-redacted diagnostics
+- [x] `intent studio` exits with a pointer to `intent-design`
+- [x] `pnpm context:check` and `pnpm docs:index` green for the 8-package workspace
+- [x] Fresh post-split `pnpm verify` green on Windows (13/13 steps; see Verification below)
+- [x] Source/tag release `v0.9.0-rc.6` (no new npm artifact; `npm whoami` returned `ENEEDAUTH`)
+- [x] Honest status in `README.md`, `RC.md` (Known limits) and `CHANGELOG.md`
+- [x] `intent-design` repo published at https://github.com/BilalAjmad/intent-design
+- [ ] Post-split CI green observed on GitHub Actions
+- [ ] `intent-design` `pnpm design:e2e` and post-split `open_studio` HTTP 200 (blocked here: C: drive ENOSPC prevents Playwright browser download)
+- [ ] Human Gate 1 (real human `/intent` to `/prototype` session) and 3-stranger test
+
 ## Two install modes
 
 Intent ships two **separate** installation paths. Pick one; they write different
@@ -100,7 +136,7 @@ AEGIS agent-driven GUI evidence (2026-11-29): `tests/smoke/2026-11-25/aegis/` co
 - **Intent's "97–99% intent match" target is not verified by any test in this repo.** The meter computes a weighted understanding score from slot evidence only (it cannot be inflated by the agent), but no production session with a real user has produced the 97–99% acceptance-rate number here. It is a target, not a measured result.
 - **CI is observed green, but only for the runs listed above (`46295442549` at rc.4 and `46592997747` at `cb60f28`).** GitHub forces Actions onto the Node 24 runtime (Node 20 deprecated) and prints annotations to that effect; these are warnings, not failures. No macOS/Ubuntu benchmark re-measurement has been done (the bench tripwires are CI-host-relative, see `bench.test.ts` and `docs/security.md`).
 - **Interview completion has not been driven end-to-end by a human in a fresh session.** The `ask_user` tool persists the pending question and the Studio Interview tab renders it; the real-UI roundtrip (agent asks → user answers in Studio → `get_feedback` returns it once) is tested at the HTTP/Playwright layer, and a scripted-agent simulator runs full interviews through the real handler (`interview-simulator.test.ts`). An agent-driven Kilo Code 7.8.31 session did start an interview from a plain prompt; `tests/smoke/CHECKLIST.md` labels that row "agent-driven" and leaves the human-gate rows "Not run".
-- **The Studio SPA shell is built and tested** (Inspector / Feedback / Interview tabs, Playwright suite 102/102); what does NOT exist yet is the measured acceptance-rate story — the 97–99% target is unproven by this repo.
+- **The Studio SPA shell was built and tested pre-split** (Inspector / Feedback / Interview tabs, Playwright suite 102/102); it now lives in `intent-design` with its own 21 Playwright specs, and that suite is not run in this repo. What does NOT exist yet is the measured acceptance-rate story — the 97–99% target is unproven by this repo.
 - **No human live Claude Code or Cursor session has been driven end-to-end by this repo.** The connection steps are verified against the official docs (2026-11-21, see `docs/versions.md`), and `intent mcp` round-trips tools with a real MCP client over stdio. An agent-driven Kilo Code session and deterministic scripted E2E runs exist; neither is a human trial. `tests/smoke/CHECKLIST.md` records which rows were actually exercised and which remain "Not run".
 
 ## Install

@@ -7,6 +7,7 @@ import {
 } from "./index";
 import { Patch } from "@intent/schema";
 import { tmpdir } from "node:os";
+import { fileURLToPath } from "node:url";
 
 describe("MCP Server", () => {
   const testDir = tmpdir() + "/.test-mcp";
@@ -134,12 +135,21 @@ describe("MCP Server", () => {
 
   describe("openStudioTool", () => {
     it("returns studio URL", async () => {
-      const sceneId = "s_01ARZ3NDEKTSV4RRFFQ69G5FAV";
-      const result = await handleMCPRequest("open_studio", { sceneId, userRequested: true }, context);
-      expect(result.url).toMatch(/^http:\/\/127\.0\.0\.1:\d+\/#t=.+$/);
-      expect(result.sessionId).toBeDefined();
-      // A cold workspace install needs >23s to resolve @intent/server; the
-      // assertions are unchanged, only the wall-clock allowance is explicit.
+      // The real Studio server moved to the intent-design repo; run against
+      // the bundled stub, which honors the same runtime.json contract.
+      const prev = process.env.INTENT_STUDIO_ENTRY;
+      process.env.INTENT_STUDIO_ENTRY = fileURLToPath(new URL("../fixtures/studio-stub.mjs", import.meta.url));
+      try {
+        const sceneId = "s_01ARZ3NDEKTSV4RRFFQ69G5FAV";
+        const result = await handleMCPRequest("open_studio", { sceneId, userRequested: true }, context);
+        expect(result.url).toMatch(/^http:\/\/127\.0\.0\.1:\d+\/#t=.+$/);
+        expect(result.sessionId).toBeDefined();
+        // A cold workspace install needs >23s to resolve the server; the
+        // assertions are unchanged, only the wall-clock allowance is explicit.
+      } finally {
+        if (prev === undefined) delete process.env.INTENT_STUDIO_ENTRY;
+        else process.env.INTENT_STUDIO_ENTRY = prev;
+      }
     }, 120000);
   });
 

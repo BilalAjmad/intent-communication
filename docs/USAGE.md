@@ -210,17 +210,20 @@ For visual editing: `/prototype` — switches the session to the Studio workflow
 
 ## Use the Studio (Interview tab included)
 
-The Studio is a local web app served by `packages/server` at `http://127.0.0.1:<port>/`. It is the same shell the agent opens with `open_studio`.
+The Studio is a local web app served by `packages/server` in the
+**`intent-design`** repo (cloned side by side) at `http://127.0.0.1:<port>/`.
+It is the same shell the agent opens with `open_studio` (which needs
+`intent-design` installed, or `INTENT_STUDIO_ENTRY` set).
 
 1. Start the server against your project root (the folder with `.intent/` — see `intent init`):
 
    ```powershell
    cd path\to\your-project
    $env:INTENT_PROJECT_ROOT = "."
-   node path\to\intent-communication\packages\server\dist\start.js
+   node path\to\intent-design\packages\server\dist\start.js
    ```
 
-   or from the intent repo root itself (as a workspace script):
+   or from the intent-design repo root itself (as a workspace script):
 
    ```powershell
    pnpm --filter @intent/server start

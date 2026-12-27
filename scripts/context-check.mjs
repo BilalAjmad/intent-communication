@@ -59,7 +59,8 @@ async function main() {
 
   // 2. Package structure
   console.log('\n2. Package structure:');
-  const pkgs = ['schema', 'core', 'linter', 'adapters-node', 'engine', 'mcp-server', 'server', 'studio', 'skills', 'cli'];
+  // server + studio moved to the separate intent-design repo (2026-12-27 split).
+  const pkgs = ['schema', 'core', 'linter', 'adapters-node', 'engine', 'mcp-server', 'skills', 'cli'];
   for (const pkg of pkgs) {
     const pkgDir = resolve(ROOT, 'packages', pkg);
     const hasPkgJson = existsSync(resolve(ROOT, 'packages', pkg, 'package.json'));

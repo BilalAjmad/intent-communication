@@ -89,20 +89,18 @@ Phase 0 docs (10-13)
               -> S-1-07 mcp-server (needs S-1-05, S-1-06)
               -> S-1-08 engine and HtmlExporter (needs S-1-01; parallel to S-1-04 to S-1-07)
               -> S-1-09 skills and cli (needs S-1-07, S-1-08)
-   -> M1.C  S-1-10 studio server (needs S-1-05, S-1-08)
-              -> S-1-11 studio shell and preview (needs S-1-10, S-1-08)
-              -> S-1-12 feedback flow (needs S-1-11, S-1-07)
-              -> S-1-13 fidelity test (needs S-1-08, S-1-11)
-   -> M1.D  S-1-14 end-to-end demo and smoke (needs S-1-09, S-1-12, S-1-13)
+   -> M1.C  S-1-14 end-to-end demo and smoke (needs S-1-09)
               -> S-1-15 M1 gate (needs S-1-14)
    -> S-2-00 re-plan -> M2 checkpoints -> S-3-00 re-plan -> M3
 ```
+
+As of 2026-12-27 the Studio steps (the former M1.C slice) live in the separate `intent-design` repo; `open_studio` resolves that repo's server entry.
 
 S-1-08 depends only on the schema, so it can run in parallel with S-1-04 to S-1-07 if two agents or sessions work in separate branches. The default is sequential.
 
 ### 3.3 Critical path
 
-S-1-01, S-1-02, S-1-04, S-1-05, S-1-06, S-1-07, S-1-09, S-1-14. The Studio steps (S-1-10 to S-1-13) are off the critical path for the agent flow, which is why Demo B (section 8.3) can run before any UI exists.
+S-1-01, S-1-02, S-1-04, S-1-05, S-1-06, S-1-07, S-1-09, S-1-14. Demo B (section 8.3) can run before any UI exists.
 
 ## 4. Phase 0: Remaining Documents
 
@@ -241,7 +239,7 @@ Not in M1 (explicit): drag and resize, pencil, pins, lock UI, undo and redo, nam
 - Done when: an SDK test client drives the six tools against a temp project, and the responses match the error table in rules section 17.
 
 **S-1-08 engine: normalize and HtmlExporter.** Size M. Pack T-ENGINE. Depends on S-1-01.
-- Deliver: `normalize`, RenderModel (trd 13.2), `renderCss(model)` shared with the preview, the CSS value allowlist, `Exporter` interface, HtmlExporter (13.4) with the inline script, escaping, URL allowlist, themes, `:target` fallback, warnings list. The preview React renderer lands in S-1-11.
+- Deliver: `normalize`, RenderModel (trd 13.2), `renderCss(model)` shared with the preview, the CSS value allowlist, `Exporter` interface, HtmlExporter (13.4) with the inline script, escaping, URL allowlist, themes, `:target` fallback, warnings list. The preview React renderer lives in the `intent-design` repo.
 - Tests first: golden-file export per fixture scene. Export twice gives identical bytes. Injection payloads (`<script>`, `javascript:`, quotes, `</style>`) are escaped or dropped. No external URL in any output. `assertSafeCssValue` rejects bad values.
 - Done when: the exported file opens by double click in a headless browser, navigation works, and the output has no external requests.
 
@@ -250,27 +248,9 @@ Not in M1 (explicit): drag and resize, pencil, pins, lock UI, undo and redo, nam
 - Tests first: the drift test, the rule-coverage test (R-C02), the line-budget test (R-C01), the pointer-line test (context 8.3), `init` never overwrites user content in an existing `AGENTS.md`, `--dry-run` changes nothing.
 - Done when: **Demo B runs.** In a fresh folder, `init` configures the project. A real agent (Claude Code or Cursor, by hand, recorded in the smoke checklist) runs the interview, the summary, the first scene and the HTML export without a Studio.
 
-**S-1-10 studio server.** Size M. Pack T-SERVER. Depends on S-1-05, S-1-08.
-- Deliver: loopback binding, `runtime.json`, session exchange and cookie, Host and Origin checks, the M1 routes in trd 11.3, SSE with replay, watcher and polling fallback, idle shutdown, security headers, size limits.
-- Tests first: the security tests in trd 22 (non-loopback refusal, missing cookie, bad Host, foreign Origin, path traversal, oversize body). SSE reconnect with `Last-Event-ID`. Idle shutdown removes `runtime.json`.
-- Done when: all security tests pass on three operating systems, and the server never starts without an explicit command (a test covers `open_studio` without `userRequested`).
+**Studio slice (moved 2026-12-27).** The Studio server, shell/preview, feedback flow and fidelity test moved to the separate `intent-design` repo; their step definitions, status and Playwright specs are kept there.
 
-**S-1-11 studio shell and preview.** Size M, split if over 3 sessions (shell versus preview protocol). Pack T-STUDIO. Depends on S-1-10, S-1-08.
-- Deliver: Vite app, `BridgeAdapter` (HTTP and SSE), shell layout (design 3.1), sandboxed preview iframe with the `srcdoc`, CSP and the channel protocol (trd 12), selection from canvas and from the Layers tree, hover and bounds overlay, read-only Inspector, lint panel, Interview tab, empty, loading and error states (design 7), Studio token set and the headless primitives (design 6, verified versions), the accent color and typeface (design DQ2, recorded as a design.md change-log entry).
-- Tests first: iframe cannot reach the network or the Studio's storage (sandbox escape tests). A message from the wrong source or channel is ignored. Layers selection equals canvas selection. **Axe basic check: no critical issue on the shell (M1).**
-- Done when: the Studio renders the demo scene and selection works by mouse and by keyboard.
-
-**S-1-12 feedback flow.** Size M. Pack T-STUDIO. Depends on S-1-11, S-1-07.
-- Deliver: the Feedback tab with chips and a text field, `draft` patches on disk, the bottom tray with status text and icons, Send (with the `before-send` version), Copy prompt, SSE-driven status updates, a minimal text-only conflict status (the full conflict banner is M2).
-- Tests first: a draft is invisible to `get_feedback` until sent. Sending creates a version. A feedback patch applied by `apply_patch` shows as `applied` in the Studio without a reload. Keyboard-only completion of the whole feedback flow.
-- Done when: **Demo C runs.** Select an object, send feedback, tell the agent to check, see the change appear.
-
-**S-1-13 fidelity test.** Size M. Pack T-TEST. Depends on S-1-08, S-1-11.
-- Deliver: Playwright test rendering the preview (overlays off) and the exported HTML for each fixture scene, theme and breakpoint, with pinned browser, fixed fonts, disabled animation and a fixed clock, then a pixel diff against the threshold set in test.md (OQ3).
-- Tests first: a deliberate one-pixel change must fail the test, so the test is proven able to fail.
-- Done when: the test is stable (no flake in 20 consecutive CI runs on each operating system), or it runs on one pinned OS image with the reason written down. A flaky test is a bug (R-B26).
-
-**S-1-14 end-to-end demo and smoke.** Size M. Pack T-TEST. Depends on S-1-09, S-1-12, S-1-13.
+**S-1-14 end-to-end demo and smoke.** Size M. Pack T-TEST. Depends on S-1-09.
 - Deliver: the Demo D script below, run on clean machines, a Tier 1 **manual smoke checklist** for Claude Code and Cursor (P6) recorded with agent versions and dates, the README 5-minute path, a "stranger test": one person who did not build it follows the README on a clean machine. The result and the real time taken are recorded as measured, not claimed.
 - Done when: all items in 8.5 that depend on this step hold.
 
@@ -290,12 +270,10 @@ Not in M1 (explicit): drag and resize, pencil, pins, lock UI, undo and redo, nam
 | S-1-07 | mcp-server | Done-local | `packages/mcp-server` builds, typechecks, lints; **90 tests** pass (2026-11-15), incl. conformance, contract, tool-errors (E_SCHEMA), TC-INT-17 3/3 and **tool-schemas.test.ts (36: tools/list descriptors — generated JSON Schemas round-trip valid/invalid examples via ajv (test-only), exactly the six tools, descriptions ≤120 words each, ≤700 total (trd 10.1))**. `ask_user` is a real handler (plain-text card, capped-89 meter, pending question persisted to `.intent/interview/state.json`, `interview.changed` broadcast); `get_feedback` returns `interviewAnswers` and `locked` (direct + descendants); **2026-11-15:** `MCP_TOOL_DESCRIPTORS` — tools/list `inputSchema` derived from the Zod source of truth (`validate` pass-through documented exception) |
 | S-1-08 | engine and HtmlExporter | Done-local | `packages/engine` builds, typechecks, lints; 42 tests pass; sanitizer module added (`sanitize.ts`) with 24 `security.test.ts` tests: fixed two REAL XSS classes (script breakout via `</script>` inside `__INTENT_SCENE__`, and attribute injection through the Zod union fallback accepting invalid enum values); CSP meta tag; `url()`/`script-src` / `default-src 'none'` |
 | S-1-09 | skills and cli | Done-local | `packages/cli` builds, typechecks, lints; **41 tests** pass (2026-11-16). `intent mcp` added (trd 14.3): starts the MCP server on **stdio** (newline-delimited JSON-RPC 2.0; stdout carries ONLY protocol messages; stderr empty; ordered replies; `notifications/*` ignored; unknown tool -> -32602; invalid input -> `isError: true` with the code). Verified with a **real `@modelcontextprotocol/sdk` client** (test-only devDependency): spawns `node dist/cli.js mcp`, `tools/list` = exactly the six tools, `ask_user` roundtrip over stdio returns the plain-text card with the Don't know line. `intent init` now merges the `intent` server into **.mcp.json** (Claude Code, project scope — entry without `type` = stdio) and **.cursor/mcp.json** (Cursor, project scope — `"type": "stdio"` required): other servers preserved, only the `intent` entry changed, idempotent, `--dry-run` writes nothing, absolute node/cli.js paths (spaces-safe on Windows; 9/9 merge tests incl. malformed-config refusal). **2026-11-15 envelope pass:** MCP responses use the trd 10.1 envelope (structuredContent+text same object, isError on failure, E_LOCKED/E_CONFLICT mapped); `.intent/.gitignore` generated per trd 14.3 (8 ignore patterns, scenes/locks/versions/config kept; 4/4 tests incl. real `git check-ignore`); interview tests given explicit 15s timeouts (load-flake observed, fixed without weakening assertions); verify 12/12, unit 379/379 |
-| S-1-10 | studio server | Done-local | /api route restructure per trd 11.3 (2026-11-14): /api/events (SSE, 20s keepalive ping), /api/mcp, /api/scene, /api/preview, /api/patches (GET/POST/PATCH/DELETE), /api/patches/send, /api/patches/:id/resolve — all behind the Path=/api cookie; **E_SCHEMA emission for invalid input** (trd 18.2). **2026-11-15 pass:** server split into index.ts (**472 lines**) + api-routes.ts + api-helpers.ts + runtime.ts + **event-bus.ts** (SSE ring of the last 100 events, monotonic seq, Last-Event-ID replay, `resync` on larger gap — **TC-SRV-04 2/2**); `GET /api/patches` real base64url cursor pagination (200 max/page, newest-first by createdAt+id, `nextCursor` null at end); `/api/interview` GET and `/api/interview/answer` POST (idempotent studio-answer create, interview marks `complete` on `summaryChoice=exactly-right`, broadcasts `interview.changed`); SPA served publicly, no-store index.html, traversal blocked, no deep-link fallback; 22 server SEC tests + sse-replay 2/2 |
-| S-1-11 | studio shell and preview | Done-local | Real Studio SPA at `packages/studio/public/`: top bar, Screens + Layers tree, sandboxed srcdoc preview, right-panel tabs (Inspector / Feedback / **Interview**), bottom tray; preview speaks the trd 12.2 protocol (sha256-pinned CSP, no unsafe-inline). **TC-STU-01..04 pass**; AC-M1-09 roundtrip passes; **Interview tab (2026-11-15)**: meter driven by `state.meter` (progressbar, aria), topic chips icon+text (covered/partly/not covered), question card with numbered options + fixed `0) Don't know, you choose` / `s) Skip` lines + optional why-asked, summary screen with [you said]/[chosen by me] tags and the 3 buttons (Exactly right / Change something / Ask more questions); tab content equals the plain-text card (**TC-STU-08**); axe-core **0 critical/serious** on the tab; real-UI roundtrip (**TC-INT-E2E**: ask_user -> Studio answer -> get_feedback returns once); SSE `interview.changed` re-renders; **Playwright 76/76** |
-| S-1-12 | feedback flow | Done-local | **2026-11-15:** `get_feedback` also returns `interviewAnswers` (unconsumed answers, Studio wins over chat per questionId, each returned exactly once, marked consumed) and `locked` (direct locks + descendants of locked containers). Status lifecycle per trd 6.1 (2026-11-14): **draft \| sent \| applied \| rejected \| conflict**; acknowledged/deferred removed from Feedback + Patch schemas. Drafts on disk at `.intent/feedback/*.json`, **invisible to get_feedback until Send** (verified in roundtrip test step 4). Send → saves before-send version (.intent/versions/<stamp>-r<N>-before-send.json), marks drafts sent, SSE `patch.changed` broadcast; apply_patch marks oldest matching sent feedback **applied** (or **conflict** on E_CONFLICT); the SPA tray updates live over SSE and the applied row is visible in the page (AC-M1-09 roundtrip) |
-| S-1-13 | fidelity test | Done-local | Pixel-level fidelity harness exists since the AC-M1-07 pass: `tests/fidelity-pixel.spec.ts` (6 FX fixtures × light/dark × phone/tablet/desktop, Playwright pixel matcher, `maxDiffPixels: 0`, 20/20 Windows calibration runs = 0 diffs; `tests/visual/threshold.json` keeps 0/0/0); `tests/visual-diff.spec.ts` rewritten to real pixel comparison (was byte-counting PNGs — meaningless); `tests/fidelity.spec.ts` (structure/data-object-ids/zero external requests); visual-diff 6/6 + fidelity 4/4 + keyboard-only 2/2 pass. **Linux/macOS calibration NOT RUN** (CI unobserved) |
 | S-1-14 | end-to-end demo and smoke | Done-local | Demo D transcribed into `docs/demo-d.md`; Tier 1 smoke checklist executed 2026-11-14 on Windows; **reset to EMPTY 2026-11-15** (no agent session recorded against this build; `tests/smoke/CHECKLIST.md` holds the 16 lines of test.md 8.2 with Result/Notes deliberately blank; `docs/versions.md` missing); 5/5 smoke spec pass; no Tier-2 claim made |
 | S-1-15 | M1 gate | **Done (owner waivers 2026-11-16)** | RC.md rewritten with dated owner rulings: AC-M1-11 (live agent smoke) WAIVED, AC-M1-13 stranger test WAIVED (Demo D walkthrough EXECUTED automatically 2026-11-16, tests/tier1-smoke.spec.ts 5/5 — never claimed as human evidence), AC-M1-01/04/07/08 Linux+macOS WAIVED (Windows-only evidence). AC-M1-12 PASS: `pnpm audit` reports **0 vulnerabilities** (zod 4.6.7, vitest 5.1.0, vite 8.3.8, @types/node ^22, minimatch override; commit 9ff7419). Verify 12/12 PASS, unit 552/552, Playwright 79/79, Windows 11. Gate verdict in RC.md: **M1 closed by owner waivers** — tag/push/publish remain the owner's call. |
+
+Studio steps (the former M1.C slice) moved to the separate `intent-design` repo on 2026-12-27; their status lives in that repo's README.
 | Order | Cut | Cost of cutting | Allowed without a ruling |
 |-------|-----|-----------------|--------------------------|
 | 1 | `metrics.json` and its reports | None for the demo | Yes, if P1 not accepted yet it is already a "Could" |

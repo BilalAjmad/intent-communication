@@ -18,11 +18,9 @@
  *     newline-delimited JSON-RPC on stdin/stdout, exactly like an agent.
  *
  * Usage:
- *   node tests/e2e/prototype-flow.mjs [--root <dir>] [--keep] [--studio]
+ *   node tests/e2e/prototype-flow.mjs [--root <dir>] [--keep]
  *
- * `--studio` additionally starts the real Studio server over `open_studio` and
- * fetches it over HTTP. It is opt-in because the rest of the flow is
- * deterministic and CI-safe.
+ * (The real-Studio `--studio` proof lives in the intent-design repo.)
  *
  * Exit 0 only when every check passes.
  */
@@ -432,32 +430,8 @@ check("apply_patch on a missing object returns E_NOT_FOUND", () => {
   return missingCode;
 });
 
-// open_studio spawns a real HTTP server, so it is opt-in: CI runs the
-// deterministic flow above, and `--studio` proves the Studio path on demand.
-if (argv.includes("--studio")) {
-  await checkAsync("open_studio starts the Studio server and returns a working URL", async () => {
-    const studio = await tool("open_studio", {
-      sceneId: "default",
-      userRequested: false,
-      quote: "open the studio",
-    });
-    must(typeof studio.url === "string" && studio.url.includes("#t="), `url=${studio.url}`);
-    const base = studio.url.split("#")[0];
-    const res = await fetch(base);
-    must(res.ok, `HTTP ${res.status}`);
-    const html = await res.text();
-    must(/studio/i.test(html), "served page is not the Studio");
-    const runtime = JSON.parse(readFileSync(join(root, ".intent", "runtime.json"), "utf8"));
-    if (runtime.pid) {
-      try {
-        process.kill(runtime.pid);
-      } catch {
-        /* already gone */
-      }
-    }
-    return `${studio.url.replace(/#t=.*/, "#t=<redacted>")} HTTP ${res.status}`;
-  });
-}
+// The real-Studio `open_studio` proof moved to the intent-design repo
+// (2026-12-27 split); this repo proves the deterministic MCP flow only.
 
 server.stdin.end();
 server.kill();

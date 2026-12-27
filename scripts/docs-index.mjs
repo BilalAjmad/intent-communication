@@ -105,7 +105,8 @@ for (const step of steps) {
   console.log('  S-1-' + step.num + ': ' + step.title);
 }
 
-if (steps.length !== 15) {
-  console.error(`ERROR: Expected 15 S-1 steps, found ${steps.length}`);
+// Studio steps (S-1-10..S-1-13) moved to the intent-design repo on 2026-12-27.
+if (steps.length !== 11) {
+  console.error(`ERROR: Expected 11 S-1 steps, found ${steps.length}`);
   process.exit(1);
 }

@@ -32,8 +32,6 @@ jobs:
       - run: pnpm --filter @intent/engine build
       - run: pnpm --filter @intent/mcp-server build
       - run: pnpm --filter @intent/skills build
-      - run: pnpm --filter @intent/studio build
-      - run: pnpm --filter @intent/server build
       - run: pnpm --filter @intent/cli build
       - run: pnpm -r typecheck
       # Match pnpm verify: avoid package-level CPU contention in performance tripwires.
@@ -60,8 +58,6 @@ jobs:
         run: npx playwright test
       - name: Run /prototype MCP flow
         run: node tests/e2e/prototype-flow.mjs
-      - name: Run /prototype MCP flow with Studio server
-        run: node tests/e2e/prototype-flow.mjs --studio
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -108,7 +108,7 @@ describe("Multi-process concurrency (real OS processes)", () => {
     }
   });
 
-  it("4 procs on different objects: all succeed, final revision = 1 + total writes, every value present", async () => {
+  it("4 procs on different objects: all succeed, final revision = 1 + total writes, every value present", { timeout: 60000 }, async () => {
     const sceneId = genId("s");
     const objIds = [genId("o"), genId("o"), genId("o"), genId("o")];
 

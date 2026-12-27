@@ -110,7 +110,7 @@ async function main() {
   console.log('Root: ' + ROOT);
   console.log('Report: ' + REPORT_PATH + '\n');
 
-  const testDirs = ['.test-intent', '.test-intent-adapters', '.test-mcp', '.test-server', '.test-skills', '.test-cli', '.test-smoke', '.test-visual', '.test-visual-diff', '.test-mp-vitest', '.test-mutation', '.test-mutation-simple'];
+  const testDirs = ['.test-intent', '.test-intent-adapters', '.test-mcp', '.test-skills', '.test-cli', '.test-smoke', '.test-visual', '.test-visual-diff', '.test-mp-vitest', '.test-mutation', '.test-mutation-simple'];
   for (var i = 0; i < testDirs.length; i++) {
     try { rmSync(resolve(ROOT, testDirs[i]), { recursive: true, force: true }); } catch {}
   }

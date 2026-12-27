@@ -120,9 +120,6 @@ importers:
       '@intent/schema':
         specifier: workspace:*
         version: link:../schema
-      '@intent/server':
-        specifier: workspace:*
-        version: link:../server
       '@intent/skills':
         specifier: workspace:*
         version: link:../skills
@@ -370,58 +367,6 @@ importers:
         specifier: ^5.1.0
         version: 5.1.0(@types/node@22.20.5)(@vitest/coverage-v8@5.1.0)(vite@8.3.8(@types/node@22.20.5)(esbuild@0.28.2))
 
-  packages/server:
-    dependencies:
-      '@intent/adapters-node':
-        specifier: workspace:*
-        version: link:../adapters-node
-      '@intent/core':
-        specifier: workspace:*
-        version: link:../core
-      '@intent/linter':
-        specifier: workspace:^
-        version: link:../linter
-      '@intent/mcp-server':
-        specifier: workspace:*
-        version: link:../mcp-server
-      '@intent/schema':
-        specifier: workspace:*
-        version: link:../schema
-      '@intent/studio':
-        specifier: workspace:*
-        version: link:../studio
-      zod:
-        specifier: ^4.6.7
-        version: 4.6.7
-    devDependencies:
-      '@types/node':
-        specifier: ^22.0.0
-        version: 22.20.5
-      '@typescript-eslint/eslint-plugin':
-        specifier: ^8.72.2
-        version: 8.72.2(@typescript-eslint/parser@8.72.2(eslint@9.39.5)(typescript@5.9.3))(eslint@9.39.5)(typescript@5.9.3)
-      '@typescript-eslint/parser':
-        specifier: ^8.72.2
-        version: 8.72.2(eslint@9.39.5)(typescript@5.9.3)
-      '@vitest/coverage-v8':
-        specifier: ^5.1.0
-        version: 5.1.0(vitest@5.1.0)
-      eslint:
-        specifier: ^9.39.5
-        version: 9.39.5
-      fast-check:
-        specifier: ^3.20.0
-        version: 3.23.2
-      typescript:
-        specifier: ^5.5.4
-        version: 5.9.3
-      typescript-eslint:
-        specifier: ^8.72.2
-        version: 8.72.2(eslint@9.39.5)(typescript@5.9.3)
-      vitest:
-        specifier: ^5.1.0
-        version: 5.1.0(@types/node@22.20.5)(@vitest/coverage-v8@5.1.0)(vite@8.3.8(@types/node@22.20.5)(esbuild@0.28.2))
-
   packages/skills:
     dependencies:
       '@intent/core':
@@ -458,52 +403,6 @@ importers:
       typescript-eslint:
         specifier: ^8.72.2
         version: 8.72.2(eslint@9.39.5)(typescript@5.9.3)
-      vitest:
-        specifier: ^5.1.0
-        version: 5.1.0(@types/node@22.20.5)(@vitest/coverage-v8@5.1.0)(vite@8.3.8(@types/node@22.20.5)(esbuild@0.28.2))
-
-  packages/studio:
-    dependencies:
-      '@intent/core':
-        specifier: workspace:*
-        version: link:../core
-      '@intent/engine':
-        specifier: workspace:*
-        version: link:../engine
-      '@intent/schema':
-        specifier: workspace:*
-        version: link:../schema
-      zod:
-        specifier: ^4.6.7
-        version: 4.6.7
-    devDependencies:
-      '@types/node':
-        specifier: ^22.0.0
-        version: 22.20.5
-      '@typescript-eslint/eslint-plugin':
-        specifier: ^8.72.2
-        version: 8.72.2(@typescript-eslint/parser@8.72.2(eslint@9.39.5)(typescript@5.9.3))(eslint@9.39.5)(typescript@5.9.3)
-      '@typescript-eslint/parser':
-        specifier: ^8.72.2
-        version: 8.72.2(eslint@9.39.5)(typescript@5.9.3)
-      '@vitest/coverage-v8':
-        specifier: ^5.1.0
-        version: 5.1.0(vitest@5.1.0)
-      eslint:
-        specifier: ^9.39.5
-        version: 9.39.5
-      fast-check:
-        specifier: ^3.20.0
-        version: 3.23.2
-      typescript:
-        specifier: ^5.5.4
-        version: 5.9.3
-      typescript-eslint:
-        specifier: ^8.72.2
-        version: 8.72.2(eslint@9.39.5)(typescript@5.9.3)
-      vite:
-        specifier: ^8.3.8
-        version: 8.3.8(@types/node@22.20.5)(esbuild@0.28.2)
       vitest:
         specifier: ^5.1.0
         version: 5.1.0(@types/node@22.20.5)(@vitest/coverage-v8@5.1.0)(vite@8.3.8(@types/node@22.20.5)(esbuild@0.28.2))

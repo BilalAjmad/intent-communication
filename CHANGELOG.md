@@ -6,10 +6,12 @@
 
 - Two separate install modes for `intent setup`: `--mode auto` (default) writes the MCP entry + standing rules only, so every configured agent follows Intent with no command typed; `--mode gated` writes the MCP entry + slash-command files only, so nothing runs until the user types `/intent`. `--uninstall` still removes every Intent target regardless of mode.
 - `intent init`'s `AGENTS.md` block now states the gated contract: the agent must wait for `/intent` / `/prototype` before touching Intent tools.
+- `INTENT_STUDIO_ENTRY` env var: `open_studio` resolves the Studio server entry from it first, then from an installed `intent-design` package; if neither exists it fails with a structured `IntentError` telling the user to install `intent-design` or set the env var (instead of silently spawning nothing).
 
 ### Changed
 
 - `intent setup` no longer writes rules and slash commands in one pass; its output header names the active mode, and agents with no target for the selected mode are reported as skipped with a note instead of silently configured.
+- **Repository split (2026-12-27):** the Prototype Studio moved out to the separate `intent-design` repo (`packages/studio`, `packages/server`, the 21 Studio Playwright specs, the `--studio` E2E variant, and `docs/design.md` / `docs/ui-craft-brief.md` / `docs/superdesign-integration.md`). This repo now contains only the Intent side: schema, core, linter, adapters-node, engine, mcp-server, skills, cli. `intent studio` still exists as a command but exits with a pointer to `intent-design`; the `open_studio` MCP tool contract (8 tools) is unchanged and is exercised in tests via a bundled stub (`INTENT_STUDIO_ENTRY`).
 
 ### Fixes
 
