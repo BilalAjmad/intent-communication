@@ -37,7 +37,7 @@ What the split means in practice:
 - [x] `intent-design` repo published at https://github.com/BilalAjmad/intent-design
 - [x] Post-split CI green observed on GitHub Actions (intent repo: windows-latest and ubuntu-latest green, macOS job not acquired by runner/capacity; design repo: GitHub Actions run 52145430409 green including 81/81 Design E2E)
 - [x] `intent-design` `pnpm design:e2e` (81/81 Playwright specs pass, 2026-12-27) and post-split `open_studio` HTTP 200 (live seam verified: the returned Studio URL answered HTTP 200)
-- [ ] Human Gate 1 (real human `/intent` to `/prototype` session) and 3-stranger test
+- [ ] Human Gate 1 (real human `/intent` to `/prototype` session) and 3-stranger human test (agent-driven proxy done 2026-12-27: `open_studio` seam 3/3 scene IDs returned HTTP 200 + HTML; NOT a human test, NOT an intent-match score)
 
 ## Two install modes
 
