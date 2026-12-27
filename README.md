@@ -24,7 +24,7 @@ What the split means in practice:
 
 ## Status (2026-12-27)
 
-**Progress: 83% complete** (10 of 12 split-and-release tasks done; this is a release candidate, not a finished product).
+**Progress: 92% complete** (11 of 12 split-and-release tasks done; this is a release candidate, not a finished product).
 
 - [x] Split the Prototype Studio into `intent-design` (`packages/studio`, `packages/server`, 21 Playwright specs, design docs)
 - [x] Two install modes: `intent setup --mode auto` (default) and `--mode gated`; `intent setup --uninstall`
@@ -35,7 +35,7 @@ What the split means in practice:
 - [x] Source/tag release `v0.9.0-rc.6` (no new npm artifact; `npm whoami` returned `ENEEDAUTH`)
 - [x] Honest status in `README.md`, `RC.md` (Known limits) and `CHANGELOG.md`
 - [x] `intent-design` repo published at https://github.com/BilalAjmad/intent-design
-- [ ] Post-split CI green observed on GitHub Actions (windows-latest and ubuntu-latest jobs green; the macos-latest job was not acquired by the runner - capacity, not a code failure)
+- [x] Post-split CI green observed on GitHub Actions (intent repo: windows-latest and ubuntu-latest green, macOS job not acquired by runner/capacity; design repo: GitHub Actions run 52145430409 green including 81/81 Design E2E)
 - [x] `intent-design` `pnpm design:e2e` (81/81 Playwright specs pass, 2026-12-27) and post-split `open_studio` HTTP 200 (live seam verified: the returned Studio URL answered HTTP 200)
 - [ ] Human Gate 1 (real human `/intent` to `/prototype` session) and 3-stranger test
 
