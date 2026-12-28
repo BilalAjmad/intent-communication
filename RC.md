@@ -109,6 +109,11 @@ Scope: M1, in-tree state at the current working tree (M2.A engine growth and M2.
 
 See `git log --oneline` and the change log in docs/plan.md §19. Earlier RC numbers (379/379 unit, pre-Interview-tab) are superseded by the 2026-11-15 state above.
 
+## Known limits - 2026-12-28 (dependency audit remediation)
+
+- **Dependency audit is clean on the current lockfile.** `pnpm audit` had reported 1 critical, 2 high and 2 low findings (`cross-spawn 7.0.6`, `minimatch 11.0.8`, `hono 4.13.18`); root pnpm overrides now resolve `cross-spawn@7.1.2`, `minimatch@11.0.28` and `hono@4.13.28`. Fresh `pnpm audit` -> "No known vulnerabilities found". Fresh `pnpm verify` -> 13/13 steps PASS, unit+integration 673/673. Sibling `intent-design` re-verified: build/lint exit 0, unit 73/73, Playwright 81/81.
+- **Unchanged blockers:** `npm publish` still fails (`npm whoami` -> `ENEEDAUTH`); no new tarball/artifact was built and `v0.9.0-rc.6` remains an immutable source/tag release. Human Gate 1, the 3-stranger human test, and the 97-99% intent match remain unmeasured; the rubric is defined but NOT RUN.
+
 ## Known limits - 2026-12-27 (repository split)
 
 - **`open_studio`'s real-server path is not exercised in this repo anymore.** The `--studio` E2E variant, the 21 Studio Playwright specs, and `packages/server`/`packages/studio` moved to the `intent-design` repo. Here `open_studio` is covered by the 8-tool contract tests plus a bundled stub entry (`INTENT_STUDIO_ENTRY`), which prove arg passing, spawn, runtime.json polling, and the not-installed error - not a real Studio HTTP 200. Last real-server evidence: rc.4 tarball E2E **15/15 including `open_studio` HTTP 200** (2026-11-29, pre-split).

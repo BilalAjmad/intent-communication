@@ -13,6 +13,10 @@
 - `intent setup` no longer writes rules and slash commands in one pass; its output header names the active mode, and agents with no target for the selected mode are reported as skipped with a note instead of silently configured.
 - **Repository split (2026-12-27):** the Prototype Studio moved out to the separate `intent-design` repo (`packages/studio`, `packages/server`, the 21 Studio Playwright specs, the `--studio` E2E variant, and `docs/design.md` / `docs/ui-craft-brief.md` / `docs/superdesign-integration.md`). This repo now contains only the Intent side: schema, core, linter, adapters-node, engine, mcp-server, skills, cli. `intent studio` still exists as a command but exits with a pointer to `intent-design`; the `open_studio` MCP tool contract (8 tools) is unchanged and is exercised in tests via a bundled stub (`INTENT_STUDIO_ENTRY`).
 
+### Security
+
+- 2026-12-28 dependency audit remediation: root pnpm overrides now pin `cross-spawn@7.1.2`, `minimatch@^11.0.10` (lockfile 11.0.28) and `hono@4.13.28`, closing the audit's 1 critical, 2 high and 2 low findings. `pnpm audit` reports "No known vulnerabilities found"; `pnpm verify` remains 13/13 (unit+integration 673/673).
+
 ### Fixes
 
 - Serialized `@intent/mcp-server` test files (`fileParallelism: false`, same pattern as `@intent/engine`): tests that spawn a real studio server or do timed file I/O were blowing the default 5s timeout under sibling-worker contention in CI. Assertions unchanged.

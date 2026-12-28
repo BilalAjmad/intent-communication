@@ -22,9 +22,9 @@ What the split means in practice:
 - **Interview → brief → scene → export** (everything except visual editing)
   is fully in this repo and unchanged.
 
-## Status (2026-12-27)
+## Status (2026-12-28)
 
-**Progress: 92% complete** (11 of 12 split-and-release tasks done; this is a release candidate, not a finished product).
+**Progress: 92% complete** (12 of 13 tasks done; this is a release candidate, not a finished product).
 
 - [x] Split the Prototype Studio into `intent-design` (`packages/studio`, `packages/server`, 21 Playwright specs, design docs)
 - [x] Two install modes: `intent setup --mode auto` (default) and `--mode gated`; `intent setup --uninstall`
@@ -37,6 +37,7 @@ What the split means in practice:
 - [x] `intent-design` repo published at https://github.com/BilalAjmad/intent-design
 - [x] Post-split CI green observed on GitHub Actions (intent repo run `52147928270`, 2026-12-27: windows-latest, ubuntu-latest, macos-latest and e2e all green after one flaked Windows job passed on rerun; run `52145907632` earlier that day could not acquire a macOS runner/capacity; design repo: run `52145430409` green including 81/81 Design E2E)
 - [x] `intent-design` `pnpm design:e2e` (81/81 Playwright specs pass, 2026-12-27) and post-split `open_studio` HTTP 200 (live seam verified: the returned Studio URL answered HTTP 200)
+- [x] 2026-12-28 dependency audit remediation: root pnpm overrides pin `cross-spawn@7.1.2`, `minimatch@^11.0.10` (lockfile 11.0.28) and `hono@4.13.28`; fresh `pnpm audit` reports "No known vulnerabilities found" (was 1 critical, 2 high, 2 low). Fresh `pnpm verify` passes 13/13 steps with unit+integration **673/673** on the new lockfile. `intent-design` re-verified against the updated packages: build/lint green, unit **73/73**, Design E2E **81/81**
 - [ ] Human Gate 1 (real human `/intent` to `/prototype` session) and 3-stranger human test (agent-driven proxy done 2026-12-27: `open_studio` seam 3/3 scene IDs returned HTTP 200 + HTML; NOT a human test, NOT an intent-match score). The judge-facing intent-match rubric is now defined (`docs/intent-match-rubric.md`, 2026-12-27) — defined, NOT RUN; no percentage exists until independent humans score real sessions with it
 
 ## Two install modes
@@ -97,6 +98,8 @@ The anti-AI-slop rules in `.intent/rules/design-principles.md` are enforced by
 the linter where possible; they reduce generic output but cannot guarantee taste.
 
 ## Verification
+
+2026-12-28 re-verification (Windows 11, Node v22.23.4, pnpm 9.7.1, after the audit overrides + lockfile update): `pnpm audit` -> **No known vulnerabilities found**; `pnpm verify` -> **13/13 steps PASS**, unit+integration **673/673**, prototype E2E **14/14**. The sibling `intent-design` repo was re-verified against these packages the same day: `pnpm build` and `pnpm lint` exit 0, `pnpm test` **73/73** (16 studio + 57 server), `pnpm exec playwright test --reporter=line` **81 passed**.
 
 Post-split verification on 2026-12-27 (Windows 11, Node v22.23.4, pnpm 9.7.1): **13/13 steps PASS** on the 8-package workspace - install, build, typecheck, lint, unit+integration **673/673**, multi-process tests, sigkill test, mutation proof **5/5**, visual diff **6/6**, smoke **5/5**, prototype E2E **14/14**, `docs:index` and `context:check`. The single `pnpm verify` process was cancelled by a harness server restart after step 9, so steps 10-13 were re-run individually and all passed. The historical 2026-12-01 full `pnpm verify` passed **13/13 steps** (unit+integration **746/746**, prototype E2E (MCP stdio) **14/14**, `context:check` green); evidence: `VERIFY-REPORT.md` and `tests/smoke/2026-11-25/final-rc5-verify.log`. The `open_studio` cold-start root cause is recorded in `tests/smoke/2026-11-25/studio-cold-import-diag.log` (cold `@intent/server` import 23,233 ms); the fix keeps the deadline bounded. CI was observed green at code head **`cb60f28`** on 2026-12-01 (run `46592997747`): windows-latest, ubuntu-latest, macos-latest and the Playwright e2e job all `success`. Earlier rc.4 run `46295442549` was also green. Post-split, CI was observed green at head **`a4b2210`** on 2026-12-27 (run `52147928270`, after a rerun of one flaked Windows job — a `multi-process.test.ts` revision-sequence gap on first attempt that passed on rerun; all four jobs `success` including macos-latest). The earlier same-day run `52145907632` could not acquire a macOS runner at all (capacity).
 
