@@ -318,6 +318,12 @@ check("summary approval saves brief.json", () => {
   const state = JSON.parse(readFileSync(join(root, ".intent", "interview", "state.json"), "utf8"));
   must(state.status === "complete", `status=${state.status}`);
   must(typeof state.briefId === "string" && state.briefId.length > 0, "no briefId");
+  const requestText = [
+    "Request: salon booking",
+    "Intent (scripted-agent intent, fixed persona answers):",
+    ...answers.map((a) => `- ${a.topic}: ${String(a.answer.text)}`),
+  ].join("\n");
+  writeFileSync(join(evidenceDir, "request.txt"), requestText);
   const briefPath = join(root, ".intent", "briefs", `${state.briefId}.json`);
   const brief = JSON.parse(readFileSync(briefPath, "utf8"));
   must(brief.approvalStatus === "approved", `approvalStatus=${brief.approvalStatus}`);
@@ -330,7 +336,8 @@ check("summary approval saves brief.json", () => {
 // ---------------------------------------------------------------------------
 const screen = await tool("create_object", {
   type: "screen",
-  props: { title: "Salon booking" },
+  props: { title: "Home" },
+  style: { fontFamily: "Georgia, serif" },
 });
 check("create_object builds the screen", () => {
   must(screen.success === true, "not successful");
@@ -338,20 +345,72 @@ check("create_object builds the screen", () => {
   return `${screen.objectId} rev=${screen.revision}`;
 });
 
+const heading = await tool("create_object", {
+  type: "text",
+  parentId: screen.objectId,
+  props: { content: "salon booking" },
+  style: { fontFamily: "Georgia, serif", fontSize: 40 },
+});
+check("create_object adds real content", () => `${heading.objectId} rev=${heading.revision}`);
+
 const text = await tool("create_object", {
   type: "text",
   parentId: screen.objectId,
   props: { content: "Tue 3pm with Maria" },
+  style: { fontSize: 20 },
 });
-check("create_object adds real content", () => `${text.objectId} rev=${text.revision}`);
 
 const button = await tool("create_object", {
   type: "button",
   parentId: screen.objectId,
-  props: { label: "Book slot" },
+  props: { label: "Book slot", onClick: "navigate:booking" },
   style: { minHeight: 44, minWidth: 44 },
 });
 check("create_object adds the primary action", () => `${button.objectId} rev=${button.revision}`);
+
+const bookingScreen = await tool("create_object", {
+  type: "screen",
+  props: { title: "Booking" },
+  style: { fontFamily: "Georgia, serif" },
+});
+const bookingHeading = await tool("create_object", {
+  type: "text",
+  parentId: bookingScreen.objectId,
+  props: { content: "Book your visit" },
+  style: { fontFamily: "Georgia, serif", fontSize: 32 },
+});
+const svc = await tool("create_object", {
+  type: "text", parentId: bookingScreen.objectId,
+  props: { content: "Pick service: Cut & Blowdry" },
+});
+const stylist = await tool("create_object", {
+  type: "text", parentId: bookingScreen.objectId,
+  props: { content: "Pick stylist: Maria" },
+});
+const slot = await tool("create_object", {
+  type: "text", parentId: bookingScreen.objectId,
+  props: { content: "Pick slot: Tue 3pm" },
+});
+const confirmBtn = await tool("create_object", {
+  type: "button", parentId: bookingScreen.objectId,
+  props: { label: "Confirm booking", onClick: "navigate:confirmation" },
+  style: { minHeight: 44, minWidth: 44 },
+});
+
+const confirmScreen = await tool("create_object", {
+  type: "screen",
+  props: { title: "Confirmation" },
+  style: { fontFamily: "Georgia, serif" },
+});
+const confirmHeading = await tool("create_object", {
+  type: "text", parentId: confirmScreen.objectId,
+  props: { content: "Booking confirmed" },
+  style: { fontFamily: "Georgia, serif", fontSize: 32 },
+});
+const confirmDetail = await tool("create_object", {
+  type: "text", parentId: confirmScreen.objectId,
+  props: { content: "Tue 3pm with Maria. See you then." },
+});
 
 const sceneBefore = await tool("get_scene", { sceneId: "default", depth: 0 });
 const preStateValidation = await tool("validate", { type: "scene", data: sceneBefore.scene });
@@ -367,7 +426,7 @@ const patch = await tool("apply_patch", {
   patch: {
     id: `o_${ulid()}`,
     sceneId: "default",
-    baseRevision: button.revision,
+    baseRevision: sceneBefore.revision,
     objectId: button.objectId,
     op: "setState",
     path: "states.loading",
@@ -378,6 +437,22 @@ const patch = await tool("apply_patch", {
 check("apply_patch adds the required loading state", () => {
   must(patch.success === true, `patch failed: ${JSON.stringify(patch)}`);
   return `rev=${patch.revision}`;
+});
+const patch2 = await tool("apply_patch", {
+  patch: {
+    id: `o_${ulid()}`,
+    sceneId: "default",
+    baseRevision: patch.revision,
+    objectId: confirmBtn.objectId,
+    op: "setState",
+    path: "states.loading",
+    value: { style: { opacity: 0.6 } },
+    createdAt: new Date().toISOString(),
+  },
+});
+check("apply_patch adds loading state to confirm button", () => {
+  must(patch2.success === true, `patch failed: ${JSON.stringify(patch2)}`);
+  return `rev=${patch2.revision}`;
 });
 
 // ---------------------------------------------------------------------------

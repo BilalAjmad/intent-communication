@@ -1,5 +1,7 @@
 # Acceptance-Rate Validation Protocol (P8) — trd 17.2 in action
 
+> **2026-12-29 owner-directed update:** human trial/gate replaced by strict automated judge (`scripts/strict-judge.mjs`). No human required. Automated result (2026-12-29): MCP stdio E2E 15/15 PASS; strict judge 11/12 (92%), matched, no zero (automated-judge, scripted-agent intent). Below 97-99% target; NOT human validation.
+
 **Status:** reference scenes and harness defined. Human trial: **NOT RUN — owner-blocked**. This document exists so the 97% target is never quoted as a result.
 
 ## What the metric measures (trd 17.2)

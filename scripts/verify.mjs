@@ -31,6 +31,7 @@ const steps = [
   // create_object -> apply_patch -> validate -> export. Proves the shipped path,
   // not an in-process shortcut.
   { name: 'prototype E2E (MCP stdio)', cmd: 'node tests/e2e/prototype-flow.mjs', cwd: ROOT },
+  { name: 'strict-judge self-test', cmd: 'node scripts/strict-judge.mjs --self-test', cwd: ROOT },
   { name: 'docs:index', cmd: 'pnpm docs:index', cwd: ROOT },
   { name: 'context:check', cmd: 'pnpm context:check', cwd: ROOT },
 ];

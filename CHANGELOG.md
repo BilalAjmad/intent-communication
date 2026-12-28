@@ -1,6 +1,16 @@
 # Changelog
 
-## Unreleased
+#
+## 2026-12-29 - Strict automated judge (owner-directed)
+
+- Added `scripts/strict-judge.mjs`: deterministic intent-match judge (C1-C6, 0-2 anchors, N/A excluded, matched = score >= 90 and no zero). Writes `judge-report.json` and `judge-report.md`; exits non-zero on fail/missing evidence; `--self-test` covers a passing fixture, a failing fixture, and missing-evidence case.
+- Rewrote `docs/intent-match-rubric.md` for automated strict-judge use (no human requirement per owner direction). Automated runs must be labeled `automated-judge`; scripted runs labeled `scripted-agent intent` (not human trial).
+- Updated `tests/e2e/prototype-flow.mjs` to emit `request.txt` and build a 3-screen flow (Home/Booking/Confirmation) with service/stylist/slot/confirm steps, serif heading style, and button action props; keeps schema/lint/export checks green (15/15 PASS).
+- Added `pnpm judge` script and `strict-judge self-test` step to `scripts/verify.mjs`.
+- Evidence (real, 2026-12-29): `node tests/e2e/prototype-flow.mjs --root <dir> --keep` => 15/15 PASS. `node scripts/strict-judge.mjs --evidence <that evidence>` => **11/12 (92%), matched, no zero** (automated-judge, scripted-agent intent). Below 97-99% target; NOT human validation.
+- Kept pre-fix evidence `C:\Users\AFZAAL KHAN\AppData\Local\Temp\strict-judge-flow-8d1805c7\evidence` fails judge (missing `request.txt`). `npm publish` remains blocked (`npm whoami` => ENEEDAUTH).
+
+# Unreleased
 
 ### Added
 

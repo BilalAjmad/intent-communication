@@ -186,16 +186,10 @@
 - Path: `docs/intent-match-rubric.md`
 - Sections:
   - 1 1. Purpose and scope
-  - 2 2. Who may judge
-  - 3 3. Sessions that may be scored
-  - 4 4. Evidence pack (what a judge receives, per session)
+  - 2 2. Who/what may judge
+  - 3 3. Runs that may be scored
+  - 4 4. Evidence pack (required/optional)
   - 5 5. Criteria and anchored scoring
-  - 5.1 5.1 C1 — Requested content coverage
-  - 5.2 5.2 C2 — Content accuracy
-  - 5.3 5.3 C3 — Structure and hierarchy
-  - 5.4 5.4 C4 — Style conformance
-  - 5.5 5.5 C5 — No unauthorized additions
-  - 5.6 5.6 C6 — Requested interactions
   - 6 6. Aggregation
   - 7 7. When a percentage may be claimed
   - 8 8. Honest limits

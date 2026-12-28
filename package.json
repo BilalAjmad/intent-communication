@@ -12,6 +12,7 @@
     "format": "prettier --write \"**/*.{ts,tsx,json,md}\"",
     "docs:index": "node scripts/docs-index.mjs",
     "context:check": "node scripts/context-check.mjs",
+    "judge": "node scripts/strict-judge.mjs",
     "verify": "node scripts/verify.mjs"
   },
   "devDependencies": {

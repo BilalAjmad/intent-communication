@@ -1,125 +1,118 @@
-# Intent-Match Rubric (judge-facing, for the human trial and stranger tests)
+﻿# Intent-Match Rubric (strict automated judge)
 
-**Status:** defined, **NOT RUN**. No session has been scored with this rubric — by a human or anyone else. Until a scored session exists, the 97–99% figure stays what `README.md` already says it is: a target, never a result.
+**Status:** defined. Automated scoring is available via `scripts/strict-judge.mjs`. No human-judged session is required by this rubric; human testing remains optional evidence, never fabricated.
 
 ## 1. Purpose and scope
 
-This document is the scoring instrument for **intent match**: how well a finished prototype matches what the user actually asked for. It exists so the 97–99% target can be measured honestly instead of guessed.
+This document is the scoring instrument for **intent match**: how well a finished prototype matches what the user actually asked for.
 
-It is **judge-facing**. It is applied by a human judge to the artifacts of a real session. It does not replace the two tool-facing numbers in `test.md` 9.2 (TS1):
+It is **judge-facing for a strict automated judge**. The judge is deterministic code (`scripts/strict-judge.mjs`) that reads an evidence pack and scores only from cited evidence. It does not guess, does not use an LLM, and does not "pass" incomplete evidence.
 
-| Instrument | What it measures | Who produces it |
+This rubric does not replace the two tool-facing numbers in `test.md` 9.2 (TS1):
+
+| Instrument | What it measures | Who/what produces it |
 |---|---|---|
 | Initial match (trd 17.2 acceptance rate) | How much of the first approved scene survived later edits | The tools, from patch files |
 | Final match (review pass) | Share of exported objects the user themselves marked "this is what I wanted" | The user, per object |
-| **Intent-match score (this rubric)** | Whether the finished prototype matches the user's stated intent, judged independently against the brief | A human judge, per session, using sections 4–6 below |
+| **Intent-match score (this rubric)** | Whether the finished prototype matches the stated intent, judged against the brief and artifacts | Strict automated judge (`scripts/strict-judge.mjs`) |
 
-The three numbers are reported separately, each with its denominator and sample size. They are never combined into one number (test.md 9.2 rule 1).
+The three numbers are reported separately, each with denominator and sample size. They are never combined into one number.
 
-## 2. Who may judge
+## 2. Who/what may judge
 
-- A judge must be a human who was **not the session's agent** and did not build this project.
-- For the stranger test (test.md 8.3) the judge is a different person from the participant.
-- The session's own agent may never score intent match, not even as a "second opinion." Agent self-scores and agent simulations are not evidence (binding; also `acceptance-protocol.md` "never agent-run").
-- Two judges per session when available. Both scores are recorded. A difference greater than 2 points (on the 0–12 scale, section 6) triggers a third judge or a recorded discussion; the resolution is written down.
-- Judges see the evidence pack (section 4) and nothing else — not the agent's own claims about the session, not other judges' scores.
+- The default judge is `scripts/strict-judge.mjs` (deterministic, same inputs => same score).
+- A human may also apply this rubric, but human runs must be labeled **human-judged**. Automated runs must be labeled **automated-judge**.
+- An agent may run the judge script; that is still **automated-judge** evidence, not human validation.
+- A score is invalid without cited evidence (object IDs, screen IDs, brief fields, HTML strings/selectors, or file names).
 
-## 3. Sessions that may be scored
+## 3. Runs that may be scored
 
-- Real sessions only: a real user, a real request of their own choosing (or a task card from the human trial, test.md 9.4), run through the real flow (interview → approved brief → scene → Studio → export).
-- Scripted or agent-driven runs may validate the **pipeline** but are never scored for intent match. A script cannot have intent.
-- Minimum for any reported number: 3 real sessions from 3 different users. Below the full trial size (8 people, test.md 9.4), every number must be labeled **pilot**.
+- Real MCP/Studio flows and scripted flows may both be scored **as the artifact they produced**. A scripted run cannot have human intent; its request/answers must be labeled **scripted-agent intent** (fixed persona answers), not a human trial.
+- The judge scores the evidence pack only. Missing evidence cannot support a passing criterion.
+- Minimum for any reported aggregate: 3 scored runs with recorded evidence. Below 3, label the number **pilot**.
 
-## 4. Evidence pack (what a judge receives, per session)
+## 4. Evidence pack (required/optional)
 
-1. The user's original request, verbatim (prompt or task card).
-2. The approved brief (`.intent/brief.json`) and the interview answers it rests on.
-3. The exported artifact (HTML) plus the final scene JSON.
-4. At least one screenshot of the rendered result.
-5. The user's own final-review marks, if a review pass was done (final match, TS1).
-6. Wall-clock time and count of correction rounds (Send cycles), recorded by the observer.
+Required:
+1. `request.txt` - the request/persona intent and the fixed answers given (verbatim or faithfully recorded).
+2. `brief.json` - approved brief (`.intent/briefs/<id>.json`).
+3. `scene.json` - final scene JSON.
+4. `prototype.html` - exported HTML artifact.
 
-The judge records, per criterion: the score, the evidence cited (object IDs, brief fields), and any N/A with a reason. A score without cited evidence is invalid and is redone.
+Optional (cited when present):
+5. `ask-user-card.txt` - interview card text.
+6. `result.json` - flow/check output.
+7. screenshot image (`.png`/`.jpg`/`.webp`) - rendered proof.
+
+The judge records per criterion: score, pass/fail reason, and cited evidence. A score without citations is invalid.
 
 ## 5. Criteria and anchored scoring
 
-Each criterion is scored 0, 1, or 2. If a criterion does not apply (the user never expressed the preference it covers), it is marked **N/A with a reason** and leaves both the numerator and the denominator (section 6).
+Each criterion is scored 0, 1, or 2. If a criterion does not apply (the brief/request expresses no such preference), mark **N/A with reason** and exclude it from numerator and denominator.
 
-### 5.1 C1 — Requested content coverage
+### C1 Requested content coverage
+Every element explicitly requested by the brief/request exists in the final artifact.
+- **2** every explicitly requested element is present.
+- **1** at most one explicitly requested element is missing or clearly incomplete.
+- **0** two or more requested elements are missing, or a requested centerpiece is absent.
 
-Every element the user explicitly asked for (screens, sections, blocks, controls, features) exists in the final artifact.
+### C2 Content accuracy
+User-supplied values appear as given; nothing contradicts the brief.
+- **2** all supplied values are correct; no contradiction.
+- **1** one wrong/altered value or one unverifiable invented statement.
+- **0** two or more wrong values, or any meaning-changing invented claim.
 
-- **2** — every explicitly requested element is present.
-- **1** — at most one explicitly requested element is missing, or one is present but clearly incomplete.
-- **0** — two or more requested elements are missing, or a requested centerpiece is absent.
+### C3 Structure and hierarchy
+Grouping/order matches the described flow/structure.
+- **2** structure matches.
+- **1** all parts present but one visibly misplaced/regrouped.
+- **0** described flow/hierarchy not recognizable.
 
-### 5.2 C2 — Content accuracy
+### C4 Style conformance
+Stated style preferences are followed.
+- **2** stated preferences followed.
+- **1** partially followed/inconsistent.
+- **0** ignored or contradicted.
+- **N/A** no style preference expressed.
 
-Values the user gave (names, numbers, prices, claims, labels) appear as given, and nothing in the artifact contradicts the brief.
+### C5 No unauthorized additions
+No major elements the user never asked for.
+- **2** no unauthorized major additions.
+- **1** one unauthorized major addition.
+- **0** two or more unauthorized major additions.
 
-- **2** — all user-supplied values are correct; nothing contradicts the brief.
-- **1** — one user-supplied value is wrong or altered, or one invented statement is unverifiable against the brief.
-- **0** — two or more wrong values, or any invented claim that changes meaning (wrong price, wrong product name, false statement).
-
-### 5.3 C3 — Structure and hierarchy
-
-Grouping and order match the structure the user described (e.g. "hero with a CTA, then pricing, then FAQ").
-
-- **2** — structure matches the description.
-- **1** — all parts present but one is visibly misplaced or regrouped.
-- **0** — a described flow or hierarchy is not recognizable.
-
-### 5.4 C4 — Style conformance
-
-Where the user stated style preferences (tone, colors, mood, examples), the artifact follows them.
-
-- **2** — stated preferences are followed.
-- **1** — followed in most of the scene but not consistently.
-- **0** — stated preferences are ignored or contradicted.
-- **N/A** — the user expressed no style preference at any point.
-
-### 5.5 C5 — No unauthorized additions
-
-The artifact does not contain major elements the user never asked for.
-
-- **2** — no unauthorized major additions; fillers, where present, are minor and neutral.
-- **1** — one unauthorized major addition (an extra section, feature block or claim) that the user did not ask for.
-- **0** — two or more unauthorized major additions.
-
-### 5.6 C6 — Requested interactions
-
-Where the user described actions or behavior (buttons that submit, links that navigate, forms), the corresponding controls exist and are wired in the artifact.
-
-- **2** — every described interaction has a control.
-- **1** — one described interaction lacks its control or is present but inert.
-- **0** — interactions described by the user are absent or non-functional in the export.
-- **N/A** — the user described no interactive behavior.
+### C6 Requested interactions
+Described actions/behaviors have controls and are wired/represented in the artifact.
+- **2** every described interaction has a control and is wired or explicitly represented with action evidence.
+- **1** controls exist but one interaction is missing/inert/unwired.
+- **0** described interactions absent or mostly non-functional.
+- **N/A** no interactive behavior described.
 
 ## 6. Aggregation
 
-- Points = sum of scored criteria (0–2 each). Maximum = 2 × number of criteria actually scored (N/A excluded).
-- **Session intent-match score** = points / maximum × 100, rounded to a whole number. The denominator (e.g. "10 of 12 possible points") is always shown beside it.
-- **Matched session** (proposal, for the user to rule): score ≥ 90 and no criterion at 0.
-- Across sessions, report the **median, minimum and maximum** score, the number of sessions, the number of judges, and the matched-session share (matched / total). No average without spread. No significance claim (small sample; test.md 9.4).
+- Points = sum of scored criteria (0-2 each). Maximum = 2 x number of scored criteria (N/A excluded).
+- **Intent-match score** = points / maximum x 100, rounded to a whole number. Denominator is always shown.
+- **Matched** = score >= 90 and no criterion scored 0.
+- Report score, denominator, per-criterion citations, matched/not-matched, and evidence label (`automated-judge` / `human-judged`, `scripted-agent intent` / `human intent`).
 
 ## 7. When a percentage may be claimed
 
-A percentage derived from this rubric may appear in `README.md` only when **all** of the following are true:
+A percentage from this rubric may appear in README only when:
+1. Evidence pack exists and the judge report is committed or linked.
+2. The claim names run count, evidence label, rubric version/date, and judge command/output.
+3. The number is reported exactly as measured (below target if below target).
 
-1. At least 3 real sessions from 3 different users were scored (label: **pilot**), or the full trial (8 people, test.md 9.4) ran (full claim).
-2. Every judge was human and independent of the session (section 2).
-3. The claim names: the session count, the user count, the judge count, this rubric's version (section 9), and the aggregation (section 6).
-4. The number is reported with its definition and denominator, exactly as measured — below target if it is below target (`acceptance-protocol.md` honesty rules).
-
-Until then, no percentage from this rubric exists, and the 97–99% figure remains a target.
+No fabricated human claim. No 97-99% claim without actual measured >=97% evidence.
 
 ## 8. Honest limits
 
-- A judge scores the artifact against the **brief**, not against what the judge personally would have built. Taste is not a criterion.
-- Intent match is not usability: a session can score 12/12 and still be ugly, or score 6/12 and satisfy its user. The user's own satisfaction is a separate measure (the 1–5 answer and the "Exactly right" pick).
-- Small samples say nothing about all users, all tasks or all agents (test.md 9.4).
-- This rubric measures one session at a time. It cannot validate the product-level claim ("raises match from ~70% to 97–99%"); only the A/B trial design in test.md 9.4 can approach that.
+- The judge scores the artifact against the brief/request, not taste.
+- Intent match is not usability or visual beauty.
+- Static HTML export may be interactive-inert; C6 must score that honestly unless wiring evidence exists.
+- Small samples do not prove all users/tasks/agents.
+- Automated judging is deterministic evidence, not human preference.
 
 ## 9. Change log
 
-- 2026-12-27 — rubric defined (6 criteria, 0–2 anchors, N/A handling, aggregation, claim rules). Status: defined, NOT RUN, no measured number exists.
+- 2026-12-27 - rubric defined (human-only). Status: defined, NOT RUN.
+- 2026-12-28 - rubric revised for strict automated judge (`scripts/strict-judge.mjs`), automated/scripted evidence labeling, same C1-C6 anchors and 90%/no-zero matched rule. Status: defined; no measured human intent-match percentage.

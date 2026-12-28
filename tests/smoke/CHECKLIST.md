@@ -1,6 +1,6 @@
 # Tier 1 Smoke Checklist
 
-**Status: HUMAN GATE 1 is OPEN.** Every Result cell is labelled with how it was
+**Status (2026-12-29, owner-directed): strict automated judge replaces human Gate 1.** Run `node scripts/strict-judge.mjs --self-test`, then run the real MCP stdio flow and judge its evidence. Real result (2026-12-29): flow 15/15 PASS; judge 11/12 (92%), matched, no zero (automated-judge, scripted-agent intent; below 97-99% target; NOT human validation). Historical note below is kept for record. Every Result cell is labelled with how it was
 obtained: **agent-driven** (a real coding agent driven by a script using the
 operator's own stated answers), **scripted** (a real CLI/MCP/Playwright process,
 no agent), or **Not run**. No cell below comes from a human `/intent` →
